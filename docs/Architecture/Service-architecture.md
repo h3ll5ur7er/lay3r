@@ -65,12 +65,14 @@ flowchart TB
   PM --> SE & PE & CE & SCH & TE
   PM --> PA & JA & FA & LA & PRA
   FM --> CE & TE
-  FM --> PA & FA & PRA
+  FM --> PA & FA & PRA & POA
   LM --> ME & PE
   LM --> LA & PRA & JA & INA
-  SM --> IA & ARA & NA
+  SM --> IA & ARA & NA & JA & LA
   WM --> VE & CA & PA
   SE --> PRA & LA
+  ME --> LA
+  PE --> PRA
   PA --> DEV
   FA & JA & PRA & IA --> DB
   LA --> DB & BLOB
@@ -96,7 +98,7 @@ The utilities are used by every layer. They are left out of the arrows to keep t
 
 | Manager | Use cases | Owns the state machine of |
 | --- | --- | --- |
-| **PrintManager** | UC-03, 05, 07, 08, 09 (reprint), 20, 22 | **Job**: `Draft → Slicing → Sliced → (AwaitingConfirmation) → Queued → Dispatching → Running ⇄ Paused → Finished / Failed / Cancelled`, plus `Running(unobserved)` and `Interrupted`. Printer **reservation** (one active job per printer). **Retarget**: re-slice the same PrintIntent for another printer |
+| **PrintManager** | UC-03, 05, 07, 08, 09 (reprint), 20, 22 | **Job**: `(AwaitingApproval) → Draft → Slicing → Sliced → (AwaitingConfirmation) → Queued → Dispatching → Running ⇄ Paused(reason: user / attention) → Finished / Failed / Cancelled`, plus `Running(unobserved)` and `Interrupted`. `AwaitingApproval` is for guest requests (UC-20), and `Paused(attention)` for runouts and detections. Printer **reservation** (one active job per printer). **Retarget**: re-slice the same PrintIntent for another printer |
 | **FleetManager** | UC-06, 10, 11, 14, 25 | **Printer twin**: the live, merged and time-stamped state of each printer, its readiness (`Ready / Busy / AwaitingBedClear / Error / Offline`) and its loaded material |
 | **LibraryManager** | UC-01, 02 (persisted plates), 12, 13, 15 | Models, plates, profiles and spools as catalogues. History queries |
 | **SystemManager** | UC-19, 21, 23 | Accounts and roles, notification preferences, the **attention inbox** ("Needs you": raised and resolved by events), backups, storage housekeeping, health |
@@ -120,11 +122,11 @@ Managers talk to each other **only through the EventBus** (queued, fire and forg
 
 | Access | Verbs (examples) | Resource |
 | --- | --- | --- |
-| **PrinterAccess** | `Connect`, `Probe`, `Capabilities`, `Deliver(artifact, strategy)`, `Start`, `Pause`, `Resume`, `Abort`, `EmergencyStop` (priority lane), `Tune`, `Execute(command)`, `Jog`, telemetry stream | **Device host process** (`lay3r-deviced`) holding the serial ports and the Bambu sessions (ADR-004) |
-| **FleetAccess** | `Register`, `Describe`, `RecordLoadedMaterial`, `RecordMaintenance`, `Retire` | SQLite + Vault |
-| **JobAccess** | `Draft`, `AttachArtifact`, `Enqueue`, `Reserve(printer)`, `RecordTransition`, `RecordOutcome`, `History` | SQLite + blob store |
-| **LibraryAccess** | `Ingest(blob)`, `Catalogue`, `Find`, `Tag`, `SavePlate`, `SaveDesign` | SQLite + blob store |
-| **ProfileAccess** | `Vendor profiles`, `SaveUserProfile`, `Versions`, `Bundle` | SQLite (+ vendor files read-only) |
+| **PrinterAccess** | `Discover`, `Probe(endpoint, credentials)`, `Connect`, `Status`, `Capabilities`, `Deliver(artifact, strategy, token)`, `Start(token)`, `Pause`, `Resume`, `Abort`, `EmergencyStop` (priority lane), `Tune`, `Execute(command)`, `Jog`, telemetry stream | **Device host process** (`lay3r-deviced`) holding the serial ports and the Bambu sessions (ADR-004) |
+| **FleetAccess** | `Register`, `Describe`, `Readiness`, `RecordReadiness`, `RecordLoadedMaterial`, `RecordMaintenance`, `Retire` | SQLite + Vault |
+| **JobAccess** | `Draft`, `AttachArtifact`, `Enqueue`, `Reserve(printer)` → `ReservationToken`, `Owner`, `RecordTransition`, `RecordEvent`, `RecordOutcome`, `History`, `Prune` | SQLite + blob store |
+| **LibraryAccess** | `StoreBlob`, `OpenBlob`, `Catalogue`, `Find`, `Tag`, `SavePlate`, `SaveDesign`, `Prune` | SQLite + blob store |
+| **ProfileAccess** | `Load` (vendor + user), `SaveUserProfile`, `Versions`, `Bundle` | SQLite (+ vendor files read-only) |
 | **IdentityAccess** | `Enrol`, `Verify`, `Grant`, `IssueApiKey`, `Revoke` | SQLite |
 | **NotificationAccess** | `Notify(recipient, message)`, `Inbox` | Web Push, ntfy, Telegram, SMTP |
 | **ArchiveAccess** | `Snapshot`, `Restore`, `Prune` | USB stick, NAS share |
@@ -167,20 +169,24 @@ The contracts are Rust traits in `lay3r-contracts`. The DTOs are generated to Ty
 /// PrinterAccess — business verbs on a physical printer. Implemented once per protocol family.
 #[async_trait]
 pub trait PrinterAccess: Send + Sync {
-    async fn probe(&self, endpoint: &Endpoint) -> Result<PrinterIdentity, AccessError>;
+    async fn probe(&self, endpoint: &Endpoint, credentials: Option<Secret>) -> Result<PrinterIdentity, AccessError>;
+    async fn status(&self, printer: PrinterId) -> Result<Timestamped<PrinterState>, AccessError>;
     /// A *set* (Status, Temperatures, Upload, Start, PauseStop, Tune, ReportsPosition, Ams, Camera, …).
     /// The UI renders only from this set, never from the printer model.
     async fn capabilities(&self, printer: PrinterId) -> Result<Capabilities, AccessError>;
     /// Moves the artifact to where the printer can execute it, using one of the strategies the
     /// printer declared in its capabilities. Idempotent per (printer, job).
+    /// deviced rejects the call unless `token` is the printer's current reservation (JobAccess is the authority).
     async fn deliver(&self, printer: PrinterId, job: JobId, artifact: ArtifactRef,
-                     strategy: DeliveryStrategy) -> Result<Delivery, AccessError>;
-    async fn start(&self, printer: PrinterId, job: JobId, options: StartOptions) -> Result<(), AccessError>;
+                     strategy: DeliveryStrategy, token: ReservationToken) -> Result<Delivery, AccessError>;
+    async fn start(&self, printer: PrinterId, job: JobId, options: StartOptions,
+                   token: ReservationToken) -> Result<(), AccessError>;
     async fn pause(&self, printer: PrinterId, job: JobId) -> Result<(), AccessError>;
     async fn resume(&self, printer: PrinterId, job: JobId) -> Result<(), AccessError>;
     async fn abort(&self, printer: PrinterId, job: JobId) -> Result<(), AccessError>;
     async fn tune(&self, printer: PrinterId, tuning: Tuning) -> Result<(), AccessError>;
-    /// Bypasses every queue in deviced (priority lane): M112 on Marlin, `stop` on Bambu.
+    /// Bypasses every queue in deviced (priority lane): M112 on Marlin (immediate only with
+    /// EMERGENCY_PARSER, checked at onboarding), `stop` on Bambu (same as Abort; M3 adds a smart-plug cut).
     async fn emergency_stop(&self, printer: PrinterId, authority: Authority) -> Result<(), AccessError>;
     /// Raw command, checked against the printer's SafetyEnvelope before it reaches the wire.
     async fn execute(&self, printer: PrinterId, command: Command, authority: Authority)

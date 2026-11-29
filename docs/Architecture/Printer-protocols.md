@@ -27,7 +27,7 @@ What we know about talking to each printer, and what still has to be verified. T
 | Aspect | Detail |
 | --- | --- |
 | Link | USB CDC serial through the Einsy board's ATmega32U2 at **115200 baud**, 8N1 |
-| Reset on connect | Opening the port toggles **DTR**, which resets the ATmega2560. **That kills a running SD print.** We open the port with DTR/HUPCL off, never reconnect blindly while a print may be running, and use the board's start-up banner to notice a reset. This is a well-known pitfall and the reason for the residue in [[Architecture/Residuality-analysis]] (S-05) |
+| Reset on connect | Opening the port raises **DTR**, which resets the ATmega2560. **That kills a running SD print.** Linux raises DTR on every open, so the main defence is to **open once and never reopen while a print may be running**. deviced keeps the port open for its whole lifetime and clears HUPCL so that a close does not reset either. The board's start-up banner reveals a reset. This is a well-known pitfall and the reason for the residue in [[Architecture/Residuality-analysis]] (S-05). Exact behaviour to verify in [[LAY-22]] |
 | Flow control | Line-based "send one line, wait for `ok`". Lines carry numbers and checksums (`N123 G1 X10*57`). The printer asks with `Resend: N` after a checksum error. `busy: processing` keeps us waiting during long moves. `echo:` and `//action:` lines are out-of-band |
 | Telemetry | `M105` polling (or `M155 S2` auto-report where supported), `M27` SD progress, `M73` to show our progress on the LCD |
 | Identity | `M115` returns the firmware name, version and capabilities. The USB serial number identifies the board |
@@ -50,3 +50,4 @@ What we know about talking to each printer, and what still has to be verified. T
 2. **Pin the device's identity.** Bambu by certificate and serial number, USB by the `/dev/serial/by-id` path and `M115`. A different printer on "the same" port is a different printer.
 3. **The artifact must match the printer.** The sliced artifact carries a fingerprint (printer model, nozzle, G-code flavour), and the adapter refuses a mismatch. See ADR-006 in [[Architecture/Decisions]].
 4. **The safety envelope is checked in the adapter**, the last place before the wire: max temperatures and forbidden commands per printer.
+5. **The emergency stop is only as fast as the firmware.** Marlin acts on `M112` immediately only when built with `EMERGENCY_PARSER`. Otherwise it waits behind the commands already in the printer's buffer. Onboarding checks this (`M115` capabilities), and the latency is measured at the printer. On Bambu, `stop` is the same command as stopping a job.

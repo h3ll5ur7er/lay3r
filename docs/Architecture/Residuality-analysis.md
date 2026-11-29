@@ -10,7 +10,7 @@ The data lives in `tools/residuality/stressors.yaml`. The [[Architecture/Residua
 
 1. **Naive architecture (v0):** functional decomposition. An Angular SPA calls a REST monolith with `ModelController`, `SliceService` (shells out to PrusaSlicer), `PrinterService` (Bambu and serial in one class, with `if printer.kind == …`), `JobService` (CRUD) and SQLite, all in one process.
 2. **Volatility-based architecture (v1):** iDesign decomposition by [[Architecture/Volatilities]] ([[Architecture/Iterations]], iteration 1).
-3. **Stress (design set):** 48 stressors from 13 categories: vendor, hardware, software, environment, capacity, security, safety, human, network, business, legal, dependency and operations. They were deliberately chosen to be uncomfortable, and many are not "requirements". For each one: what happens (the attractor) and what change makes the system survive it (the residue).
+3. **Stress (design set):** 48 stressors from 14 categories: vendor, hardware, software, environment, capacity, security, safety, human, network, business, legal, dependency and operations. They were deliberately chosen to be uncomfortable, and many are not "requirements". For each one: what happens (the attractor) and what change makes the system survive it (the residue).
 4. **Integrate the residues** into v2 and the later iterations (now v5).
 5. **Incidence matrix:** stressors × components, to find sensitive components and hidden coupling.
 6. **Measure (test set):** 21 fresh stressors, judged against v0, v1 and v5. The residual index is **Ri = (Y − X) / S**, where *X* is the number of test stressors the earlier architecture survives, *Y* the number the later one survives and *S* the number of test stressors. **Ri > 0** means the later architecture is more resilient to stress it was not designed for.
@@ -32,16 +32,16 @@ Volatility-based decomposition alone doubles the resilience. The residues from t
 
 ## Residues that changed the architecture
 
-The full list is in the YAML. These residues changed the *structure*, not just an implementation detail:
+The full list is in the YAML. These residues changed the *structure*, not just an implementation detail. Only design stressors (S-) drove them. Test stressors (T-) were judged only afterwards, to keep Ri unbiased:
 
 | Stressor(s) | Attractor | Residue | Lands in |
 | --- | --- | --- | --- |
-| S-06, S-47, T-14 | A redeploy or crash kills a 14-hour host-streamed print | **`lay3r-deviced`**: device sessions in their own small, rarely-updated process (ADR-004) | Deployment, PrinterAccess |
+| S-06, S-47 | A redeploy or crash kills a 14-hour host-streamed print | **`lay3r-deviced`**: device sessions in their own small, rarely-updated process (ADR-004) | Deployment, PrinterAccess |
 | S-19, S-18, S-03 | The wrong artifact reaches the wrong printer, or the right one with the wrong nozzle | **Artifact fingerprint** (printer model, nozzle, flavour, bed), checked twice (ADR-006) | Contracts, CompatibilityEngine, PrinterAccess |
 | S-01, S-44 | Bambu locks third-party control | **Capabilities negotiated per session**: first as levels (`Control`, `MonitorOnly`), refined into a capability *set* by the mockups (iteration 5). The UI renders from capabilities | PrinterAccess, FleetManager, Web |
-| S-21, S-07, T-02 | A lost connection is taken as a failed print, and the queue starts the next job onto a full bed | **`Running(unobserved)`** and boot-time reconciliation. A job ends only on evidence | PrintManager, FleetManager |
+| S-21, S-07 | A lost connection is taken as a failed print, and the queue starts the next job onto a full bed | **`Running(unobserved)`** and boot-time reconciliation. A job ends only on evidence | PrintManager, FleetManager |
 | S-28 | Remote start onto an occupied bed | **Readiness state `AwaitingBedClear`**, plus an explicit human confirmation | FleetManager, PrintManager, Web |
-| S-12, S-13, T-12, T-06 | No slicer on ARM, or the Pi melts | **Slicing location is a volatility (V-05).** `RemoteWorker` adapter. The slicer runs niced with limits | SlicingEngine |
+| S-12, S-13 | No slicer on ARM, or the Pi melts | **Slicing location is a volatility (V-05).** `RemoteWorker` adapter. The slicer runs niced with limits | SlicingEngine |
 | S-22, S-10 | Lost or zombie slices | **Durable WorkQueue** utility, with slicing as a server-side job attached to a persisted draft | Utilities, PrintManager |
 | S-20 | Interleaved streams | **Atomic reservation** in JobAccess. Single writer per printer in deviced | JobAccess, PrinterAccess |
 | S-23, S-35 | Telemetry storms, slow phones | **EventBus with sequence numbers and replay**, coalesced deltas | Utilities, Edge |
@@ -65,7 +65,7 @@ The full list is in the YAML. These residues changed the *structure*, not just a
 | PA – Web, FM – Web | The UI must know what a printer can do (pause? tune speed? camera?) | The UI renders **only from `Capabilities`**, never from the printer model. No `if bambu` in the client. Linted |
 | FM – PM | Readiness and job state meet through events | Event payloads are versioned contracts in `contracts`, with consumer-driven contract tests |
 | JA – PA | Reservation (business) and single writer (wire) are two locks | JobAccess is the authority. `deliver/start` carry the `JobId`, and deviced rejects a job that does not hold the printer's reservation token |
-| LA – ME, ME – SE | MeshEngine and the slicer both parse 3MF and can disagree | MeshEngine is *advisory*. Slicer errors map to the same error taxonomy. A corpus of nasty files runs through both in CI |
+| ME – SE | MeshEngine and the slicer both parse 3MF and can disagree | MeshEngine is *advisory*. Slicer errors map to the same error taxonomy. A corpus of nasty files runs through both in CI |
 | SE – WQ | Limits are split between the queue (concurrency) and the process (memory, time) | SlicingEngine owns the process limits. WorkQueue owns only concurrency and retries |
 | ARA – FA | Backups contain the secrets | The Vault owns the export policy. The vault key is excluded unless the owner opts in |
 | FM – NA | Attention events become notifications | Only through SystemManager subscribing on the bus. FleetManager never knows about channels |
@@ -77,7 +77,7 @@ Residuality theory looks for a system that sits between too rigid (everything co
 
 - **Mean blast radius 2.2 components per stressor**, and 11 of 48 stressors are confined to a single component. Stress mostly stays local.
 - **Density 0.08** of the stressor × component matrix. Sparse, but not empty.
-- No stressor reaches more than 4 components. The widest are S-07 (power outage), S-09 (disk full) and S-46 (AMS mapping). All three are cross-cutting by nature.
+- No stressor reaches more than 4 components. The widest are S-09 (disk full) and S-46 (AMS mapping). Both are cross-cutting by nature.
 
 ## Next stress round
 

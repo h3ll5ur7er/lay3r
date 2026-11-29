@@ -85,7 +85,7 @@ sequenceDiagram
 
 ## CC-03 Start a print on a Bambu printer (UC-05)
 
-**Actor:** maker. **Precondition:** a sliced job, and the user has confirmed the bed is clear.
+**Actor:** maker. **Precondition:** a sliced job, and the printer's readiness is `Ready`. The bed was confirmed clear through FleetManager (`ConfirmBedClear`, see CC-11), which is the only path out of `AwaitingBedClear` (ADR-007).
 
 ```mermaid
 sequenceDiagram
@@ -98,10 +98,11 @@ sequenceDiagram
   participant CE as CompatibilityEngine
   participant JA as JobAccess
   participant D as lay3r-deviced
+  participant BUS as EventBus
   participant B as X1C
-  W->>E: H-01 POST /jobs/{id}/start {printer, bedClear: true, amsMapping}
-  E->>PM: H-04 Start(job, printer, confirmation, authority)
-  PM->>FA: H-06 Describe(printer) → profile, envelope, readiness
+  W->>E: H-01 POST /jobs/{id}/start {printer, amsMapping}
+  E->>PM: H-04 Start(job, printer, authority)
+  PM->>FA: H-06 Describe(printer) + Readiness(printer) = Ready?
   PM->>PA: Status(printer) (age ≤ 5 s)
   PM->>CE: H-05 CheckDispatch(fingerprint, printer, loaded material, mapping)
   PM->>JA: H-06 Reserve(printer, job) → token (atomic)
@@ -111,13 +112,14 @@ sequenceDiagram
   D->>B: H-10 FTPS upload (TLS, pinned cert)
   D->>B: H-09 MQTT project_file (ams_mapping)
   B--)D: H-09 report: gcode_state=PREPARE → RUNNING
-  D--)PM: H-08 fact: PrintStarted(job)
+  D--)BUS: H-08 fact: PrintStarted(job)
+  BUS--)PM: subscribe
   PM->>JA: H-06 RecordTransition(Running, actor)
 ```
 
 ## CC-04 Start a print on a serial printer by host streaming (UC-05)
 
-Steps 1 to 6 are the same as in CC-03. Then:
+Steps 1 to 6 are the same as in CC-03. Step 7 is `Deliver(job, artifact, HostStream, token)`. Then:
 
 ```mermaid
 sequenceDiagram
@@ -172,6 +174,7 @@ sequenceDiagram
   participant JA as JobAccess
   participant PA as PrinterAccess
   participant D as lay3r-deviced
+  participant BUS as EventBus
   W->>E: H-01 POST /jobs/{id}/cancel (confirmed)
   E->>PM: H-04 Cancel(job, authority)
   PM->>JA: H-06 Owner(job). Is it the caller's job, or is the caller the owner?
@@ -179,7 +182,8 @@ sequenceDiagram
   PA->>D: H-08 abort{job}
   D->>D: job is the one running? (no blind abort)
   D->>D: Bambu: MQTT stop / serial: stop stream + M104 S0 M140 S0 M107 + park
-  D--)PM: fact: PrintAborted
+  D--)BUS: H-08 fact: PrintAborted
+  BUS--)PM: subscribe
   PM->>JA: H-06 RecordTransition(Cancelled, actor, reason)
 ```
 
@@ -200,7 +204,10 @@ sequenceDiagram
   FM->>PA: Discover()
   PA->>D: H-08 discover
   B--)D: H-11 SSDP NOTIFY (serial, model, IP)
-  D-->>W: candidates
+  D-->>PA: candidates
+  PA-->>FM: candidates
+  FM-->>E: candidates
+  E-->>W: candidates
   W->>E: H-01 POST /printers {serial, ip, accessCode}
   E->>FM: H-04 Register(candidate, secret, authority=owner)
   FM->>PA: Probe(endpoint, credentials)
@@ -209,7 +216,8 @@ sequenceDiagram
   B-->>D: report: firmware, nozzle, AMS, LAN/developer mode
   D-->>FM: identity + capabilities (Control / MonitorOnly)
   FM->>FA: H-06 Register(printer, cert pin, secret → Vault)
-  FM--)D: bus: PrinterRegistered → deviced opens the session
+  FM->>PA: Connect(printer, endpoint, credentials, envelope)
+  PA->>D: H-08 open session
 ```
 
 ## CC-08 Terminal command (UC-11)
@@ -247,16 +255,17 @@ sequenceDiagram
   participant TE as ToolpathEngine
   participant JA as JobAccess
   participant SM as SystemManager
+  participant NA as NotificationAccess
   S->>E: H-03 POST /api/files/local (X-Api-Key, file, print=true)
   E->>PM: H-04 ImportArtifact(file, target printer from key/route, authority)
   PM->>TE: H-05 Analyse(file) → fingerprint from the G-code header
   PM->>JA: H-06 Draft + AttachArtifact (state Sliced)
   PM->>PM: print=true → state AwaitingConfirmation (never a direct start)
   PM--)SM: bus: AttentionNeeded(job, "confirm bed clear")
-  SM->>SM: notify the maker (push)
+  SM->>NA: H-14 Notify(maker, push)
 ```
 
-🔎 **Gap found:** a desktop slicer cannot confirm that the bed is clear. The `print=true` flag must not bypass the safety gate. Residue: the job enters `AwaitingConfirmation`, and the maker confirms on the phone. An owner can opt in per printer to trust an API key, which is logged in the audit trail.
+🔎 **Gap found:** a desktop slicer cannot confirm that the bed is clear. The `print=true` flag must not bypass the safety gate. Residue: the job enters `AwaitingConfirmation`, and the maker confirms on the phone. There is no opt-in that skips this: ADR-007 has no exceptions.
 
 ## CC-10 Sign in (UC-19)
 
@@ -282,23 +291,27 @@ sequenceDiagram
 sequenceDiagram
   autonumber
   participant D as lay3r-deviced
+  participant BUS as EventBus
   participant PM as PrintManager
   participant JA as JobAccess
   participant FM as FleetManager
   participant FA as FleetAccess
   participant SM as SystemManager
   participant NA as NotificationAccess
+  participant E as Edge
   participant W as Web
-  D--)PM: H-08 fact: PrintFinished(job)
+  D--)BUS: H-08 fact: PrintFinished(job)
+  BUS--)PM: subscribe
   PM->>JA: H-06 RecordOutcome(job, success, duration)
   PM--)FM: bus: JobFinished
   FM->>FA: H-06 RecordReadiness(printer, AwaitingBedClear)
   PM--)SM: bus: JobFinished
   SM->>NA: H-14 Notify(maker, "Benchy is done on the X1C")
-  W->>FM: H-01/H-04 ConfirmBedClear(printer) [+ "start next: Gear.3mf"]
+  W->>E: H-01 POST /printers/{id}/bed-clear {startNext: job}
+  E->>FM: H-04 ConfirmBedClear(printer, startNext, authority)
   FM->>FA: H-06 RecordReadiness(printer, Ready)
   FM--)PM: bus: PrinterReady(printer, startNext=job)
-  PM->>PM: CC-03 from Reserve onwards
+  PM->>PM: CC-03 from Describe/Readiness onwards (status ≤ 5 s, CheckDispatch, Reserve, Deliver)
 ```
 
 🔎 **Gap found:** "confirm bed clear" and "start the next queued job" are one human action in the UI (see the mockups). The architecture needs FleetManager to carry the intent (`startNext`) on the event, because it cannot call PrintManager directly. That stays within the rules: it is a queued manager-to-manager message.

@@ -17,7 +17,7 @@ What most first attempts look like: services named after functions, printer type
 
 ## v1: decomposition by volatility (lens: iDesign)
 
-- Listed 21 volatilities ([[Architecture/Volatilities]]) from the brainstorm and the user stories.
+- Listed 20 volatilities ([[Architecture/Volatilities]]) from the brainstorm and the user stories. V-05 was added in v2.
 - Encapsulated them: PrintManager, FleetManager, LibraryManager and SystemManager. SlicingEngine, ProfileEngine, CompatibilityEngine, SchedulingEngine, ToolpathEngine and MeshEngine. Access services per resource. Utilities.
 - Call rules enforced by crate dependencies (ADR-002).
 - **Ri v0 → v1 = +0.38.**
@@ -81,6 +81,20 @@ From [[Design/Mockups]] (blind spots MB-1 to MB-12):
 - A two-tier safety envelope: root-owned hard limits, tighten-only from the UI, audited and reloaded atomically (MB-9).
 
 **Ri v0 → v5 = +0.76** (19 of 21 test stressors survived).
+
+## v5.1: independent consistency review
+
+A fresh reviewer, with none of the authoring context, checked every document against the others. The fixes:
+
+- The bed-clear gate has **no opt-in exception**, desktop slicer uploads included (ADR-007).
+- deviced publishes facts **through the EventBus** in every chain (CC-03, CC-06, CC-11), as ADR-005 requires.
+- A **`ReservationToken`** is part of `deliver`/`start`.
+- **One bed-clear path:** FleetManager `ConfirmBedClear`. CC-11 resumes CC-03 from the readiness and status checks, not from `Reserve`.
+- Missing verbs and dependency edges added (`Status`, `Discover`, `RecordReadiness`, `Owner`, `Prune`, `StoreBlob`/`OpenBlob`, `Load`. SM→JA/LA, FM→POA, ME→LA, PE→PRA).
+- Job states `AwaitingApproval` (guest requests) and `Paused(reason)` added.
+- Blob stores get one root per kind, so deviced can read artifacts only.
+- **Residuality hygiene:** test stressors (T-) were removed as design drivers, so Ri stays unbiased.
+- **Technical corrections:** `M112` is immediate only with Marlin's `EMERGENCY_PARSER` (now an onboarding check, measured at the printer). VAPID is not a spoofing defence towards the user. On Linux, DTR rises on every open, so the defence is "open once, never reopen while printing".
 
 ## v6: planned, after M0
 

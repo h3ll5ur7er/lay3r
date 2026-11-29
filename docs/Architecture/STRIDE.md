@@ -46,7 +46,7 @@ In lay3r, "things that break in potentially dangerous ways" includes **physical 
 | R | Uploads without attribution | The key maps to a user, and uploads are audited | Low | ✅ |
 | I | `/api/version` reveals the software | It returns only what slicers need | Low | ⚠️ |
 | D | Upload floods | Rate limit per key, size limit | Low | ✅ |
-| E | **`print=true` starts a print without the bed-clear confirmation** | The job goes to `AwaitingConfirmation`. Per-printer opt-in trust only by the owner, audited (gap G-2) | **High** | ✅ |
+| E | **`print=true` starts a print without the bed-clear confirmation** | The job goes to `AwaitingConfirmation`, and a human confirms. No opt-in exception (ADR-007, gap G-2) | **High** | ✅ |
 
 ## H-04 Edge → Managers (in-process)
 
@@ -142,7 +142,7 @@ The **most safety-critical hop**: everything that reaches a heater passes here.
 | T | Line noise corrupts commands (S-04) | Line numbers and checksums on every line. Resend handling. Property tests | High | ✅ 📋 |
 | R | Unclear whether a line was executed after a disconnect | Checkpoint of the last acknowledged line in the journal | Medium | ✅ |
 | I | – | – | – | – |
-| D | **Opening the port resets the board** (DTR, S-05). Host stutter causes blobs (T-06) | DTR/HUPCL off. Never reopen while possibly printing. deviced at high priority, slicer niced | **High** | ✅ 🧪 |
+| D | **Opening the port resets the board** (DTR, S-05). Host stutter causes blobs (T-06) | deviced opens each port once and keeps it open for its lifetime. **Never reopen while possibly printing.** HUPCL cleared, so a close does not reset. Note: Linux raises DTR on open, so the first open may reset (to verify in [[LAY-22]]). deviced at high priority, slicer niced | **High** | ✅ 🧪 |
 | E | Dangerous G-code (EEPROM, heater limits) | The envelope check in deviced before the wire (H-08 E) | High | ✅ |
 
 ## H-13 deviced ⇄ Moonraker (HTTP/WS, TB-3), only if the Ender runs Klipper
@@ -157,7 +157,7 @@ The **most safety-critical hop**: everything that reaches a heater passes here.
 
 | | Threat | Mitigation | Risk | Status |
 | --- | --- | --- | --- | --- |
-| S | Fake "print failed" messages to the user | Out of our hands for third-party channels. Web push messages are signed (VAPID) | Low | ⚠️ |
+| S | Fake "print failed" messages to the user | Out of our hands for third-party channels (VAPID only authenticates our server to the push service, not the message to the user). Every message links back into lay3r, where the truth is shown | Low | ⚠️ |
 | I | Notification content (model names, snapshots) leaks to providers | Text only by default. Snapshots only on the self-hosted channel (web push, a self-hosted ntfy). Tokens are kept in the vault | Medium | ✅ |
 | D | A provider is down and blocks the workflow | Notifications are fire and forget through the WorkQueue with retry. They never block a manager | Low | ✅ |
 
@@ -175,7 +175,7 @@ The **most safety-critical hop**: everything that reaches a heater passes here.
 | --- | --- | --- | --- | --- |
 | I | Events reach clients that may not see them | Every event carries a visibility (`Public`, `Owner`, `JobOwner(user)`). Filtering happens in the Edge before serialisation | Medium | 📋 |
 | D | A slow subscriber blocks publishers | Bounded broadcast channels. Lagging subscribers resync from a snapshot. Publishers never wait | Medium | ✅ |
-| T | A manager acts on a fact from an untrusted source | Only PrinterAccess and the managers can publish (typed publisher handles). Clients cannot publish | Low | ✅ |
+| T | A manager acts on a fact from an untrusted source | Only the managers and the fact publishers named in ADR-005 (PrinterAccess, and CameraAccess from M3) can publish, through typed publisher handles. Clients cannot publish | Low | ✅ |
 
 ## H-17 to H-19 (M3): camera, Spoolman, smart plugs
 

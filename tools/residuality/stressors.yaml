@@ -67,7 +67,7 @@ design:
     name: Opening the port resets the Prusa (DTR) during an SD print
     category: hardware
     attractor: Print killed by reconnecting
-    residue: DTR/HUPCL off; never reopen a port that may be printing; reset detected from the start banner
+    residue: Open once and never reopen a port that may be printing; HUPCL cleared; reset detected from the start banner
     affects: [PA]
   - id: S-06
     name: App process crashes or is redeployed during a host-streamed print
@@ -362,5 +362,7 @@ calls:
   SM: [IA, ARA, NA, Sec, JA, LA]   # JA/LA: Prune verbs for housekeeping (residue of hidden coupling JA–SM)
   WM: [VE, CA, PA]
   SE: [PRA, LA]
+  ME: [LA]
+  PE: [PRA]
   PA: [Bus, Sec, Clk]
   IA: [Sec]

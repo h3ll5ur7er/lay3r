@@ -12,7 +12,7 @@ depends_on: [LAY-11]
 
 - [ ] Virtual Marlin on a pseudo-terminal (ok, resend, busy, checksum errors, banner on reset)
 - [ ] Streamer state machine with line numbers and checksums, property tests
-- [ ] Open the port without a DTR reset (Prusa Einsy). Detect a reset by its banner
+- [ ] DTR behaviour on Linux: does the first open reset the Einsy? Is HUPCL cleared on close? Detect a reset by its banner
 - [ ] Identity by `/dev/serial/by-id` + `M115`
 - [ ] Throughput: lines per second needed vs achieved on dense G-code (no stutter blobs)
-- [ ] Priority lane latency for the emergency stop while streaming
+- [ ] Emergency stop latency measured at the printer while streaming (is `EMERGENCY_PARSER` in the Prusa and Ender firmware?)

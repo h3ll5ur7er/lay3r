@@ -126,7 +126,7 @@ Components that the same stressors reach together. A pair with no direct call de
 | JA – PA | 2 | **no: hidden** |
 | JA – PM | 2 | yes |
 | JA – SM | 2 | yes |
-| LA – ME | 2 | **no: hidden** |
+| LA – ME | 2 | yes |
 | LA – SE | 2 | yes |
 | ME – SE | 2 | **no: hidden** |
 | SE – WQ | 2 | **no: hidden** |

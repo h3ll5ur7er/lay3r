@@ -14,7 +14,7 @@ The volatilities below were found while writing the [[Brainstorming]] and the [[
 | V-02 | **Transport** | both | USB CDC serial, TCP+TLS, MQTT, FTPS, HTTP, WebSocket, local IPC to the device host | Inside each PrinterAccess adapter. Never exposed |
 | V-03 | **Job delivery strategy** | between printers | Upload and start (Bambu, Moonraker), host streaming, SD upload then print, resumable streaming | PrinterAccess (each adapter announces the strategies it can do). PrintManager chooses among them |
 | V-04 | **Slicing engine** | over time | OrcaSlicer CLI → PrusaSlicer CLI → a future native or WASM engine; version upgrades change flags | SlicingEngine (adapter per engine) |
-| V-05 | **Where slicing runs** | over time | On the Pi, on a faster LAN machine (worker), in the Tauri app | SlicingEngine (local process or remote worker adapter) |
+| V-05 | **Where slicing runs** (added in iteration 2) | over time | On the Pi, on a faster LAN machine (worker), in the Tauri app | SlicingEngine (local process or remote worker adapter) |
 | V-06 | **Profile dialects** | both | Orca JSON with inheritance, PrusaSlicer INI, Bambu Studio presets, our "quick tweaks" | ProfileEngine (resolution and translation), ProfileAccess (storage) |
 | V-07 | **Artifact format** | between printers | `.gcode.3mf` for Bambu, `.gcode` for Marlin, `.bgcode` for new Prusas, thumbnails per firmware | SlicingEngine (packaging step per target) |
 | V-08 | **Model file formats** | over time | STL, 3MF (plates, colours), OBJ, later STEP and SCAD | MeshEngine |
