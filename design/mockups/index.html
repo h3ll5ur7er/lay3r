@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>lay3r · Mockups</title>
+<link rel="stylesheet" href="assets/lay3r.css" />
+<script src="assets/icons.js"></script>
+<script src="assets/mock.js"></script>
+<style>
+  body { overflow: auto; }
+  .page { max-width: 980px; margin: 0 auto; padding: 56px 24px; }
+  h1 { font: 400 56px/1 var(--font-display); margin: 18px 0 10px; }
+  ul { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  a.card { display: block; padding: 18px; color: var(--text); text-decoration: none; }
+  a.card:hover { border-color: var(--hot); }
+  a.card b { display: block; font-size: 15px; margin-bottom: 4px; }
+  a.card span { color: var(--text-3); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="logo" data-logo style="width:44px;height:44px"></div>
+  <h1>lay3r mockups</h1>
+  <p class="muted">Static, high-fidelity mockups from Phase 1. Add <code>?theme=light</code> to any page for the Studio theme. Context and findings: <code>docs/Design/Mockups.md</code>.</p>
+  <ul>
+    <li><a class="card" href="workshop.html"><b>Workshop</b><span>Fleet dashboard, the home screen</span></a></li>
+    <li><a class="card" href="prepare.html"><b>Prepare</b><span>Plate, printer, filament, quick settings</span></a></li>
+    <li><a class="card" href="preview.html?sheet=0"><b>Preview</b><span>G-code layers, estimates, fingerprint</span></a></li>
+    <li><a class="card" href="preview.html"><b>Start</b><span>Where should it print? The safety gate</span></a></li>
+    <li><a class="card" href="printer.html"><b>Printer</b><span>Live layer, temperatures, tune, emergency stop</span></a></li>
+    <li><a class="card" href="onboarding.html"><b>Add a printer</b><span>Discovery, access code, capability check</span></a></li>
+    <li><a class="card" href="filament.html"><b>Filament (M3)</b><span>Spool library</span></a></li>
+    <li><a class="card" href="mobile.html"><b>Phone</b><span>PWA dashboard (open at 390 px wide)</span></a></li>
+  </ul>
+</div>
+</body>
+</html>

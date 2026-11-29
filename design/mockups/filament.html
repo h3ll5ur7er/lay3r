@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>lay3r · Filament</title>
+<link rel="stylesheet" href="assets/lay3r.css" />
+<script src="assets/icons.js"></script>
+<script src="assets/art.js"></script>
+<script src="assets/mock.js"></script>
+<style>
+  .head { display: flex; align-items: flex-end; gap: 16px; padding: 22px 32px 0; }
+  .head h1 { font: 400 46px/1 var(--font-display); margin: 8px 0 8px; }
+  .stats { display: flex; gap: 22px; color: var(--text-2); font-size: 13.5px; }
+  .stats b { font: 400 22px var(--font-display); color: var(--text); margin-right: 4px; }
+  .filters { display: flex; gap: 8px; padding: 20px 32px 0; align-items: center; }
+  .fchip { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--hairline-strong); color: var(--text-2); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .fchip.on { background: var(--text); color: var(--text-inverse); border-color: transparent; }
+  .spools { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: min-content; gap: 16px; padding: 20px 32px 28px; overflow: hidden; }
+  .spool { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .spool .pic { height: 120px; display: grid; place-items: center; }
+  .spool .pic svg { height: 112px; }
+  .spool .t { font-weight: 600; font-size: 14px; }
+  .spool .s { font-size: 12px; color: var(--text-3); }
+  .spool .w { display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; color: var(--text-3); }
+  .spool .w b { font: 500 15px var(--font-mono); color: var(--text); letter-spacing: -0.02em; }
+  .spool .meta { display: flex; gap: 6px; flex-wrap: wrap; }
+  .spool.low { border-color: rgba(242, 191, 75, .45); }
+  .where { font-size: 12px; display: flex; gap: 6px; align-items: center; color: var(--text-2); }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail">
+    <div class="logo" data-logo></div>
+    <a href="workshop.html"><i data-icon="layout-grid"></i>Workshop</a>
+    <a href="prepare.html"><i data-icon="cuboid"></i>Prepare</a>
+    <a href="#"><i data-icon="library-big"></i>Library</a>
+    <a href="#"><i data-icon="list-ordered"></i>Jobs<span class="badge">4</span></a>
+    <a class="on" href="filament.html"><i data-icon="disc-3"></i>Filament</a>
+    <div class="spacer"></div>
+    <a href="#"><i data-icon="settings"></i>Settings</a>
+    <div class="health"><span class="dot"></span>Pi 5 · 51°</div>
+    <div class="avatar">SR</div>
+  </nav>
+  <main class="main">
+    <section class="head">
+      <div class="grow">
+        <div class="eyebrow">Filament library · M3</div>
+        <h1>What's on the shelf</h1>
+        <div class="stats"><span><b>23</b>spools</span><span><b>14.2</b>kg left</span><span><b>€ 312</b>in stock</span><span><b>2</b>running low</span></div>
+      </div>
+      <button class="btn"><i data-icon="qr-code" class="s"></i>Scan a spool</button>
+      <button class="btn primary"><i data-icon="plus" class="s"></i>Add spool</button>
+    </section>
+    <div class="filters">
+      <span class="fchip on">All</span><span class="fchip">PLA</span><span class="fchip">PETG</span><span class="fchip">TPU</span><span class="fchip">ASA</span>
+      <span class="fchip"><i data-icon="printer" class="s"></i>Loaded</span><span class="fchip"><i data-icon="triangle-alert" class="s"></i>Low</span>
+      <div class="grow"></div>
+      <span class="faint" style="font-size:12.5px">Sorted by: least left</span>
+    </div>
+    <section class="spools" id="spools"></section>
+  </main>
+</div>
+<script>
+  const spools = [
+    ["Bambu PLA Basic", "White", "#F1EEE8", 40, 1000, "AMS 3 · X1 Carbon", "220° / 60°", 19.99, true],
+    ["Polymaker PolyTerra", "Charcoal", "#34353A", 180, 1000, "Shelf A", "210° / 60°", 18.5, true],
+    ["Bambu PETG HF", "Jade", "#2DB59B", 312, 1000, "AMS 2 · X1 Carbon", "250° / 70°", 21.99],
+    ["Prusament PLA", "Cobalt", "#5B7CFA", 590, 1000, "MK3S+", "215° / 60°", 24.99],
+    ["Sunlu PLA+", "Sakura", "#F09AB8", 640, 1000, "A1 mini", "215° / 55°", 15.99],
+    ["Elegoo PLA", "Bone", "#E6DFD0", 720, 1000, "Ender 5 Pro", "205° / 60°", 13.99],
+    ["Bambu PLA Basic", "Cobalt", "#4a63e0", 812, 1000, "AMS 1 · X1 Carbon", "220° / 60°", 19.99],
+    ["Overture TPU", "Clear", "#cfd6dc", 450, 1000, "Dry box", "225° / 40°", 22.0],
+    ["Polymaker ASA", "Signal red", "#d94a3c", 905, 1000, "Shelf B", "255° / 100°", 26.99],
+    ["eSun PETG", "Ocean", "#2f7fa8", 990, 1000, "Shelf B · sealed", "240° / 75°", 17.49],
+  ];
+  function spool(color, frac) {
+    const R = 52, hub = 15, inner = 21, outer = inner + (R - 3 - inner) * Math.max(0.04, frac);
+    const rings = [];
+    for (let r = inner + 1.6; r < outer; r += 2.1) rings.push(`<circle r="${r.toFixed(1)}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".6"/>`);
+    return `<svg viewBox="-56 -56 112 112">
+      <circle r="${R}" fill="var(--surface-3)" stroke="var(--hairline-strong)"/>
+      <circle r="${R - 3}" fill="var(--surface-2)"/>
+      <circle r="${outer.toFixed(1)}" fill="${color}"/>${rings.join("")}
+      <circle r="${outer.toFixed(1)}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+      <circle r="${inner}" fill="var(--surface-3)"/>
+      <circle r="${hub}" fill="var(--bg-deep)"/>
+      ${[0, 1, 2, 3, 4, 5].map((i) => `<circle cx="${(33 + (R - 33) * 0.35) * Math.cos(i * Math.PI / 3)}" cy="${(33 + (R - 33) * 0.35) * Math.sin(i * Math.PI / 3)}" r="3.2" fill="var(--bg-deep)" opacity="${frac > 0.6 ? 0 : .9}"/>`).join("")}
+    </svg>`;
+  }
+  document.getElementById("spools").innerHTML = spools.map(([name, colour, hex, left, net, where, temps, price, low]) => `
+    <article class="card spool ${low ? "low" : ""}">
+      <div class="pic">${spool(hex, left / net)}</div>
+      <div><div class="t">${colour}</div><div class="s">${name}</div></div>
+      <div class="w"><span><b>${left} g</b> of ${net}</span><span>${low ? '<span class="pill wait" style="height:20px;font-size:11px">low</span>' : "€ " + (price * left / net).toFixed(2)}</span></div>
+      <div class="bar"><i style="width:${(left / net) * 100}%;background:${hex}"></i></div>
+      <div class="where"><i data-icon="${where.includes("AMS") || ["MK3S+", "A1 mini", "Ender 5 Pro"].includes(where) ? "printer" : "map-pin"}" class="s"></i>${where}</div>
+      <div class="meta"><span class="tag mono">${temps}</span></div>
+    </article>`).join("");
+  document.addEventListener("DOMContentLoaded", () => window.mock.hydrate(document.getElementById("spools")));
+</script>
+</body>
+</html>

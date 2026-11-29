@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>lay3r · Workshop</title>
+<link rel="stylesheet" href="assets/lay3r.css" />
+<script src="assets/icons.js"></script>
+<script src="assets/art.js"></script>
+<script src="assets/mock.js"></script>
+<style>
+  .hello { padding: 26px 32px 0; display: flex; align-items: flex-end; gap: 24px; }
+  .hello h1 { font-size: 46px; line-height: 1; margin: 6px 0 8px; }
+  .hello h1 em { color: var(--text-3); }
+  .hello .sub { color: var(--text-2); font-size: 14.5px; display: flex; gap: 18px; align-items: center; }
+  .hello .sub span { display: inline-flex; align-items: center; gap: 7px; }
+  .content { display: grid; grid-template-columns: 1fr 352px; gap: 22px; padding: 22px 32px 28px; min-height: 0; flex: 1; }
+  .fleet { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 18px; min-height: 0; }
+  .printer { padding: 18px 18px 16px; display: flex; flex-direction: column; overflow: hidden; }
+  .printer header { display: flex; align-items: flex-start; gap: 10px; }
+  .printer h2 { font: 600 21px/1.1 var(--font-ui); margin: 0 0 5px; letter-spacing: -0.02em; }
+  .printer .model { font-size: 12px; color: var(--text-3); display: flex; gap: 6px; align-items: center; }
+  .printer .body { flex: 1; display: grid; grid-template-columns: 46% 1fr; gap: 16px; align-items: center; min-height: 0; padding: 6px 0 10px; }
+  .art-wrap { height: 100%; max-height: 190px; display: flex; align-items: flex-end; justify-content: center; position: relative; }
+  .art-wrap svg { max-height: 100%; max-width: 100%; }
+  .art-wrap::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -2px; height: 1px; background: var(--hairline-strong); }
+  .job { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+  .pct { font: 400 74px/0.9 var(--font-display); letter-spacing: -0.03em; margin: 8px 0 6px; }
+  .pct small { font-size: 30px; color: var(--text-3); margin-left: 2px; }
+  .eta { font-size: 13px; color: var(--text-2); }
+  .eta b { color: var(--text); font-weight: 600; }
+  .layer { margin-top: 12px; font-size: 12px; color: var(--text-3); display: flex; gap: 8px; align-items: center; }
+  .layer .bar { flex: 1; height: 4px; }
+  .printer footer { display: flex; align-items: center; gap: 8px; }
+  .printer footer .telemetry { flex-wrap: nowrap; }
+  .filament { white-space: nowrap; }
+  .filament { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-2); padding: 7px 10px 7px 8px; border-radius: 10px; background: var(--surface-2); margin-left: auto; }
+  .waiting { border-color: rgba(242, 191, 75, 0.45); box-shadow: 0 0 0 4px rgba(242, 191, 75, 0.06), 0 30px 60px -30px rgba(242, 191, 75, 0.25); }
+  .cta { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .cta .btn { justify-content: center; }
+  .cta .next { font-size: 12px; color: var(--text-3); display: flex; gap: 6px; align-items: center; }
+  .drop { height: 100%; max-height: 180px; border: 1.5px dashed var(--hairline-strong); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text-3); text-align: center; font-size: 12.5px; padding: 12px; }
+  .drop .icon { width: 26px; height: 26px; color: var(--text-2); }
+  .drop b { color: var(--text); font-weight: 600; font-size: 13px; }
+  .ready-big { font: 400 46px/1 var(--font-display); margin: 4px 0 8px; }
+  .side { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .side .card { padding: 16px; }
+  .attn { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--surface-2); }
+  .attn + .attn { margin-top: 8px; }
+  .attn .thumb { width: 46px; height: 46px; border-radius: 10px; background: var(--bg-deep); display: grid; place-items: center; flex: none; padding: 4px; }
+  .attn .thumb svg { width: 100%; height: 100%; }
+  .attn .t { font-weight: 600; font-size: 13px; }
+  .attn .s { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .attn .acts { display: flex; gap: 6px; margin-top: 10px; }
+  .q { display: flex; align-items: center; gap: 12px; padding: 9px 2px; }
+  .q + .q { border-top: 1px solid var(--hairline); }
+  .q .thumb { width: 40px; height: 40px; border-radius: 9px; background: var(--surface-2); display: grid; place-items: center; padding: 4px; flex: none; }
+  .q .thumb svg { width: 100%; height: 100%; }
+  .q .t { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q .s { font-size: 11.5px; color: var(--text-3); display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+  .q .dur { font: 500 12px var(--font-mono); color: var(--text-2); }
+  .today { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .today div { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+  .today b { display: block; font: 400 24px/1.1 var(--font-display); }
+  .today span { font-size: 11.5px; color: var(--text-3); }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail">
+    <div class="logo" data-logo></div>
+    <a class="on" href="workshop.html"><i data-icon="layout-grid"></i>Workshop</a>
+    <a href="prepare.html"><i data-icon="cuboid"></i>Prepare</a>
+    <a href="#"><i data-icon="library-big"></i>Library</a>
+    <a href="#"><i data-icon="list-ordered"></i>Jobs<span class="badge">4</span></a>
+    <a href="filament.html"><i data-icon="disc-3"></i>Filament</a>
+    <div class="spacer"></div>
+    <a href="#"><i data-icon="settings"></i>Settings</a>
+    <div class="health"><span class="dot"></span>Pi 5 · 51°</div>
+    <div class="avatar">SR</div>
+  </nav>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumbs"><b>Workshop</b><span>·</span>4 printers</div>
+      <div class="grow"></div>
+      <div class="search"><i data-icon="search" class="s"></i><span class="grow">Search models, jobs, printers…</span><span class="kbd">⌘K</span></div>
+      <button class="btn primary"><i data-icon="plus" class="s"></i>New print</button>
+    </div>
+
+    <section class="hello">
+      <div>
+        <div class="eyebrow">Sunday, 29 November · 20:14</div>
+        <h1 class="display">Good evening. <em>Two printing.</em></h1>
+        <div class="sub">
+          <span><span class="dot live"></span>2 printing</span>
+          <span><span class="dot wait"></span>1 needs you</span>
+          <span><span class="dot"></span>1 ready</span>
+          <span class="faint">Next finish 21:40 · Queue runs until ≈ 02:10</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="fleet">
+        <!-- X1C printing -->
+        <article class="card printer">
+          <header>
+            <div class="grow">
+              <h2>X1 Carbon</h2>
+              <div class="model"><i data-icon="wifi" class="s"></i>Bambu Lab · LAN · AMS</div>
+            </div>
+            <span class="pill live"><span class="dot live"></span>Printing</span>
+          </header>
+          <div class="body">
+            <div class="art-wrap" data-art="progress-x1c"></div>
+            <div>
+              <div class="job">Gear pen cup</div>
+              <div class="pct">46<small>%</small></div>
+              <div class="eta"><b>1 h 26 m</b> left · done <b>21:40</b></div>
+              <div class="layer"><span class="mono">L 32/70</span><div class="bar"><i style="width:46%;background:#2DB59B"></i></div></div>
+            </div>
+          </div>
+          <footer>
+            <div class="telemetry">
+              <div class="tm"><i data-icon="flame"></i><b>250°</b><span class="of">/250</span></div>
+              <div class="tm"><i data-icon="layers-2"></i><b>70°</b><span class="of">/70</span></div>
+            </div>
+            <div class="filament"><span class="swatch" style="background:#2DB59B"></span>PETG · Jade <span class="faint">AMS 2</span></div>
+          </footer>
+        </article>
+
+        <!-- Prusa printing, host-streamed -->
+        <article class="card printer">
+          <header>
+            <div class="grow">
+              <h2>MK3S+</h2>
+              <div class="model"><i data-icon="usb" class="s"></i>Prusa · USB · streamed by lay3r</div>
+            </div>
+            <span class="pill live"><span class="dot live"></span>Printing</span>
+          </header>
+          <div class="body">
+            <div class="art-wrap" data-art="progress-prusa"></div>
+            <div>
+              <div class="job">Twisted planter</div>
+              <div class="pct">71<small>%</small></div>
+              <div class="eta"><b>2 h 05 m</b> left · done <b>22:19</b></div>
+              <div class="layer"><span class="mono">L 398/560</span><div class="bar"><i style="width:71%;background:#5B7CFA"></i></div></div>
+            </div>
+          </div>
+          <footer>
+            <div class="telemetry">
+              <div class="tm"><i data-icon="flame"></i><b>215°</b><span class="of">/215</span></div>
+              <div class="tm"><i data-icon="layers-2"></i><b>60°</b><span class="of">/60</span></div>
+            </div>
+            <div class="filament"><span class="swatch" style="background:#5B7CFA"></span>PLA · Cobalt</div>
+          </footer>
+        </article>
+
+        <!-- A1 mini finished: awaiting bed clear -->
+        <article class="card printer waiting">
+          <header>
+            <div class="grow">
+              <h2>A1 mini</h2>
+              <div class="model"><i data-icon="wifi" class="s"></i>Bambu Lab · LAN</div>
+            </div>
+            <span class="pill wait"><i data-icon="hand" class="s"></i>Clear the bed</span>
+          </header>
+          <div class="body">
+            <div class="art-wrap" data-art="progress-a1"></div>
+            <div>
+              <div class="job"><i data-icon="circle-check" class="s" style="color:var(--ok)"></i>Phone stand finished</div>
+              <div class="eta" style="margin-top:6px">12 min ago · 1 h 08 m · 41 g</div>
+              <div class="cta">
+                <button class="btn primary"><i data-icon="check" class="s"></i>Bed is clear — start next</button>
+                <div class="next"><span>Next</span><b style="color:var(--text-2)">Cable clip ×6</b><span>· 38 min</span></div>
+              </div>
+            </div>
+          </div>
+          <footer>
+            <div class="telemetry">
+              <div class="tm"><i data-icon="flame"></i><b>41°</b></div>
+              <div class="tm"><i data-icon="layers-2"></i><b>36°</b></div>
+            </div>
+            <div class="filament"><span class="swatch" style="background:#F09AB8"></span>PLA · Sakura</div>
+          </footer>
+        </article>
+
+        <!-- Ender ready -->
+        <article class="card printer">
+          <header>
+            <div class="grow">
+              <h2>Ender 5 Pro</h2>
+              <div class="model"><i data-icon="usb" class="s"></i>Creality · USB · Marlin 2.1</div>
+            </div>
+            <span class="pill ok"><span class="dot"></span>Ready</span>
+          </header>
+          <div class="body">
+            <div class="drop"><i data-icon="upload"></i><b>Drop a model here</b>to prepare it for the Ender<br/>220 × 220 · 0.4 mm</div>
+            <div>
+              <div class="job faint" style="font-weight:500">Idle for 3 h · bed clear</div>
+              <div class="ready-big">Ready</div>
+              <div class="eta">2 queued jobs fit this printer</div>
+              <div class="cta" style="flex-direction:row">
+                <button class="btn sm"><i data-icon="list-ordered" class="s"></i>From queue</button>
+                <button class="btn sm ghost"><i data-icon="flame" class="s"></i>Preheat</button>
+              </div>
+            </div>
+          </div>
+          <footer>
+            <div class="telemetry">
+              <div class="tm"><i data-icon="flame"></i><b>24°</b></div>
+              <div class="tm"><i data-icon="layers-2"></i><b>23°</b></div>
+            </div>
+            <div class="filament"><span class="swatch" style="background:#E6DFD0"></span>PLA · Bone</div>
+          </footer>
+        </article>
+      </div>
+
+      <aside class="side">
+        <div class="card">
+          <div class="panel-title"><span class="dot wait"></span>Needs you <span class="count">2</span></div>
+          <div class="attn">
+            <div class="thumb" data-art="thumb-stand"></div>
+            <div class="grow">
+              <div class="t">A1 mini is done</div>
+              <div class="s">Take the phone stand off the plate, then start the next job.</div>
+              <div class="acts"><button class="btn sm">Bed is clear</button><button class="btn sm ghost">Later</button></div>
+            </div>
+          </div>
+          <div class="attn">
+            <div class="thumb"><i data-icon="disc-3" class="l" style="color:var(--wait)"></i></div>
+            <div class="grow">
+              <div class="t">AMS slot 3 is low</div>
+              <div class="s">PLA Basic White ≈ 40 g left. The cable clips need 52 g.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="flex:1;min-height:0">
+          <div class="panel-title">Up next <span class="count">4</span><span class="more">Queue →</span></div>
+          <div class="q"><div class="thumb" data-art="thumb-clip"></div><div class="grow"><div class="t">Cable clip ×6</div><div class="s">A1 mini · after bed clear</div></div><span class="dur">0:38</span></div>
+          <div class="q"><div class="thumb" data-art="thumb-gear"></div><div class="grow"><div class="t">Planetary gear set</div><div class="s">X1 Carbon · 21:40</div></div><span class="dur">2:15</span></div>
+          <div class="q"><div class="thumb" data-art="thumb-box"></div><div class="grow"><div class="t">Gridfinity bin 2×3</div><div class="s">Any 220 mm printer · PLA</div></div><span class="dur">3:02</span></div>
+          <div class="q"><div class="thumb" data-art="thumb-box-jade"></div><div class="grow"><div class="t">Drawer divider</div><div class="s">Ender 5 Pro · needs approval</div></div><span class="dur">1:10</span></div>
+        </div>
+
+        <div class="today">
+          <div><b>9 h 40</b><span>printed today</span></div>
+          <div><b>312 g</b><span>filament</span></div>
+          <div><b>6 / 6</b><span>successful</span></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+</div>
+</body>
+</html>

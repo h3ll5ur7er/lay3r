@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>lay3r · Prepare</title>
+<link rel="stylesheet" href="assets/lay3r.css" />
+<script src="assets/icons.js"></script>
+<script src="assets/art.js"></script>
+<script src="assets/mock.js"></script>
+<style>
+  .work { flex: 1; display: grid; grid-template-columns: 1fr 392px; min-height: 0; }
+  .viewport { position: relative; margin: 18px 0 24px 32px; border-radius: var(--radius-xl); overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 35%, var(--surface-2) 0%, var(--bg-deep) 75%); border: 1px solid var(--hairline); }
+  .viewport .stage { position: absolute; inset: 40px 70px 60px 90px; display: grid; place-items: center; }
+  .viewport .stage svg { width: 100%; height: 100%; }
+  .tools { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px;
+    padding: 6px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 14px; box-shadow: var(--shadow-pop); }
+  .tools button { width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--text-2); display: grid; place-items: center; cursor: pointer; position: relative; }
+  .tools button.on { background: var(--hot-soft); color: var(--hot-2); }
+  .tools hr { border: 0; height: 1px; background: var(--hairline); margin: 3px 4px; }
+  .objects { position: absolute; left: 16px; top: 16px; display: flex; gap: 8px; }
+  .chip { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 10px; background: var(--surface);
+    border: 1px solid var(--hairline); font-size: 12.5px; color: var(--text-2); box-shadow: var(--shadow-pop); }
+  .chip b { color: var(--text); font-weight: 600; }
+  .views { position: absolute; right: 16px; top: 16px; }
+  .status { position: absolute; left: 16px; bottom: 16px; right: 16px; display: flex; align-items: center; gap: 10px; }
+  .status .ok { color: var(--ok); }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-3); font: 600 12.5px var(--font-ui); }
+  .tabs button.on { background: var(--surface); border-color: var(--hairline); color: var(--text); }
+  .panel { padding: 18px 32px 24px 22px; display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+  .panel h3 { margin: 0; font: 400 30px/1.05 var(--font-display); }
+  .ams { display: flex; gap: 6px; margin-top: 8px; }
+  .slot { flex: 1; border-radius: 10px; padding: 8px 8px 7px; background: var(--surface-2); border: 1px solid var(--hairline); font-size: 11px; color: var(--text-3); display: flex; flex-direction: column; gap: 5px; }
+  .slot .row { gap: 6px; }
+  .slot b { color: var(--text); font-weight: 600; font-size: 11.5px; }
+  .slot.on { border-color: var(--hot); background: var(--hot-soft); }
+  .slot.low b { color: var(--wait); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .go { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 12px; }
+  .go .btn { justify-content: center; width: 100%; }
+  .hint { font-size: 12px; color: var(--text-3); display: flex; gap: 8px; align-items: center; }
+  .profile { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 8px; }
+  .profile a { color: var(--text-2); text-decoration: none; margin-left: auto; display: inline-flex; gap: 4px; align-items: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail">
+    <div class="logo" data-logo></div>
+    <a href="workshop.html"><i data-icon="layout-grid"></i>Workshop</a>
+    <a class="on" href="prepare.html"><i data-icon="cuboid"></i>Prepare</a>
+    <a href="#"><i data-icon="library-big"></i>Library</a>
+    <a href="#"><i data-icon="list-ordered"></i>Jobs<span class="badge">4</span></a>
+    <a href="filament.html"><i data-icon="disc-3"></i>Filament</a>
+    <div class="spacer"></div>
+    <a href="#"><i data-icon="settings"></i>Settings</a>
+    <div class="health"><span class="dot"></span>Pi 5 · 51°</div>
+    <div class="avatar">SR</div>
+  </nav>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumbs"><span>Prepare</span><i data-icon="chevron-right" class="s"></i><b>twisted-planter.3mf</b></div>
+      <div class="tabs" style="margin-left:14px"><button class="on">Plate 1</button><button>Plate 2</button><button><i data-icon="plus" class="s"></i></button></div>
+      <div class="grow"></div>
+      <button class="btn ghost icon-only"><i data-icon="undo-2" class="s"></i></button>
+      <button class="btn ghost">Save draft</button>
+      <div class="search" style="flex-basis:260px"><i data-icon="search" class="s"></i><span class="grow">Search…</span><span class="kbd">⌘K</span></div>
+    </div>
+
+    <div class="work">
+      <section class="viewport">
+        <div class="stage" data-art="plate"></div>
+        <div class="objects">
+          <div class="chip"><i data-icon="cuboid" class="s"></i><b>Twisted planter</b><span class="mono faint">70 × 70 × 112 mm</span></div>
+          <div class="chip"><i data-icon="copy" class="s"></i>×1</div>
+        </div>
+        <div class="views"><div class="seg"><button class="on">3D</button><button>Top</button><button>Front</button></div></div>
+        <div class="tools">
+          <button class="on" title="Move (G)"><i data-icon="move-3d"></i></button>
+          <button title="Rotate (R)"><i data-icon="rotate-3d"></i></button>
+          <button title="Scale (S)"><i data-icon="scale-3d"></i></button>
+          <button title="Lay on face (F)"><i data-icon="arrow-down-to-line"></i></button>
+          <button title="Mirror"><i data-icon="flip-horizontal-2"></i></button>
+          <hr />
+          <button title="Arrange (A)"><i data-icon="wand-sparkles"></i></button>
+          <button title="Duplicate"><i data-icon="copy"></i></button>
+          <button title="Delete"><i data-icon="trash-2"></i></button>
+        </div>
+        <div class="status">
+          <div class="chip"><i data-icon="circle-check" class="s ok"></i>Fits the X1 Carbon · 1 object · mesh is manifold</div>
+          <div class="grow"></div>
+          <div class="chip"><span class="kbd">G</span> move <span class="kbd">R</span> rotate <span class="kbd">F</span> lay flat</div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div>
+          <div class="eyebrow">Slice for</div>
+          <h3>Twisted planter</h3>
+        </div>
+
+        <div class="field">
+          <label>Printer <span class="faint" style="font-weight:500">plate 256 × 256</span></label>
+          <div class="select">
+            <i data-icon="printer" class="l" style="color:var(--text-2)"></i>
+            <div class="grow"><div class="t">X1 Carbon</div><div class="s">0.4 mm · Textured PEI · busy until 21:40</div></div>
+            <i data-icon="chevron-down" class="s faint"></i>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Filament <span class="faint" style="font-weight:500">from the AMS</span></label>
+          <div class="ams">
+            <div class="slot on"><div class="row"><span class="swatch" style="background:#5B7CFA"></span><b>1</b></div>PLA Cobalt</div>
+            <div class="slot"><div class="row"><span class="swatch" style="background:#2DB59B"></span><b>2</b></div>PETG Jade</div>
+            <div class="slot low"><div class="row"><span class="swatch" style="background:#F1EEE8"></span><b>3</b></div>≈ 40 g</div>
+            <div class="slot"><div class="row"><span class="swatch" style="background:#34353A"></span><b>4</b></div>PLA Char.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Quality</label>
+          <div class="seg full"><button>0.12 Fine</button><button class="on">0.20 Standard</button><button>0.28 Draft</button></div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label>Infill <span class="mono" style="color:var(--text)">15 %</span></label>
+            <div class="slider"><div class="track"><div class="fill" style="width:15%"></div></div><div class="knob" style="left:15%"></div></div>
+          </div>
+          <div class="field">
+            <label>Walls</label>
+            <div class="seg full"><button>2</button><button class="on">3</button><button>4</button></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Supports</label>
+          <div class="seg full"><button class="on">Off</button><button>Auto</button><button>Everywhere</button></div>
+        </div>
+
+        <div class="row" style="justify-content:space-between">
+          <div><div style="font-weight:600;font-size:13px">Brim</div><div class="faint" style="font-size:12px">Helps tall, narrow parts stick</div></div>
+          <div class="toggle on"></div>
+        </div>
+
+        <div class="profile"><i data-icon="sliders-horizontal" class="s"></i>Bambu PLA Basic @ X1C · 3 changes<a href="#">All settings<i data-icon="chevron-right" class="s"></i></a></div>
+
+        <div class="field">
+          <label>Also fits <span class="faint" style="font-weight:500">re-sliced automatically</span></label>
+          <div class="row" style="flex-wrap:wrap;gap:6px">
+            <span class="tag"><span class="dot"></span>Ender 5 Pro · ready now</span>
+            <span class="tag"><span class="dot live"></span>MK3S+ · 22:19</span>
+            <span class="tag"><span class="dot wait"></span>A1 mini · clear bed</span>
+          </div>
+        </div>
+
+        <div class="go">
+          <button class="btn primary lg"><i data-icon="layers" class="s"></i>Slice<span class="kbd" style="margin-left:6px;background:transparent;color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.35)">⌘↵</span></button>
+          <div class="hint"><i data-icon="cpu" class="s"></i>Takes about 50 s on the Pi. You can close this page meanwhile.</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

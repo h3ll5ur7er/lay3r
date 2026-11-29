@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>lay3r · Phone</title>
+<link rel="stylesheet" href="assets/lay3r.css" />
+<script src="assets/icons.js"></script>
+<script src="assets/art.js"></script>
+<script src="assets/mock.js"></script>
+<style>
+  body { overflow: hidden; }
+  .phone { height: 100vh; display: flex; flex-direction: column; }
+  .status-bar { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font: 600 14px var(--font-ui); }
+  .top { padding: 6px 18px 0; display: flex; align-items: center; gap: 10px; }
+  .top .logo { margin: 0; width: 30px; height: 30px; }
+  .top .logo svg { width: 26px; height: 26px; }
+  h1 { font: 400 34px/1 var(--font-display); margin: 14px 18px 4px; }
+  .sub { margin: 0 18px; color: var(--text-2); font-size: 13px; }
+  .toast { margin: 14px 14px 4px; padding: 12px; border-radius: 16px; background: var(--surface-2); border: 1px solid rgba(242,191,75,.45); display: flex; gap: 12px; align-items: center; }
+  .toast .thumb { width: 46px; height: 46px; border-radius: 11px; background: var(--bg-deep); padding: 4px; flex: none; }
+  .toast .thumb svg { width: 100%; height: 100%; }
+  .toast .t { font-weight: 600; font-size: 14px; }
+  .toast .s { font-size: 12px; color: var(--text-3); }
+  .toast .btn { margin-top: 9px; width: 100%; justify-content: center; height: 40px; }
+  .list { flex: 1; overflow: hidden; padding: 10px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .mini { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 12px; border-radius: 16px; }
+  .mini .art { height: 64px; display: flex; align-items: flex-end; justify-content: center; }
+  .mini .art svg { max-height: 100%; max-width: 100%; }
+  .mini .n { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .mini .j { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+  .mini .pct { font: 400 34px/1 var(--font-display); text-align: right; }
+  .mini .pct small { font-size: 15px; color: var(--text-3); }
+  .mini .eta { font: 500 11.5px var(--font-mono); color: var(--text-2); text-align: right; }
+  .mini .bar { grid-column: 1 / -1; height: 3px; }
+  .tabbar { height: 82px; border-top: 1px solid var(--hairline); background: var(--bg-deep); display: grid; grid-template-columns: repeat(4, 1fr) ; padding: 8px 6px 24px; }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--text-3); text-decoration: none; font-weight: 500; }
+  .tabbar a.on { color: var(--text); }
+  .tabbar .plus { width: 46px; height: 46px; margin-top: -4px; border-radius: 15px; background: var(--hot); display: grid; place-items: center; color: #fff; box-shadow: 0 10px 24px -10px var(--hot-glow); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>20:14</span><span class="row" style="gap:6px"><i data-icon="wifi" class="s"></i><i data-icon="zap" class="s"></i></span></div>
+  <div class="top"><div class="logo" data-logo></div><b style="font-size:15px">lay3r</b><div class="grow"></div><span class="tag"><span class="dot"></span>via Tailscale</span></div>
+  <h1>Two printing.</h1>
+  <div class="sub">Next finish 21:40 · 1 needs you</div>
+
+  <div class="toast">
+    <div class="thumb" data-art="thumb-stand"></div>
+    <div class="grow">
+      <div class="t">A1 mini is done</div>
+      <div class="s">Phone stand · 41 g · 12 min ago</div>
+      <button class="btn primary sm"><i data-icon="check" class="s"></i>Bed is clear — start Cable clip ×6</button>
+    </div>
+  </div>
+
+  <div class="list">
+    <div class="card mini">
+      <div class="art" data-art="progress-x1c"></div>
+      <div><div class="n">X1 Carbon</div><div class="j">Gear pen cup · 250° / 70°</div></div>
+      <div><div class="pct">46<small>%</small></div><div class="eta">21:40</div></div>
+      <div class="bar"><i style="width:46%;background:#2DB59B"></i></div>
+    </div>
+    <div class="card mini">
+      <div class="art" data-art="progress-prusa"></div>
+      <div><div class="n">MK3S+</div><div class="j">Twisted planter · 215° / 60°</div></div>
+      <div><div class="pct">71<small>%</small></div><div class="eta">22:19</div></div>
+      <div class="bar"><i style="width:71%;background:#5B7CFA"></i></div>
+    </div>
+    <div class="card mini">
+      <div class="art" style="align-items:center;justify-content:center"><span class="swatch" style="width:30px;height:30px;background:#E6DFD0"></span></div>
+      <div><div class="n">Ender 5 Pro</div><div class="j">Ready · PLA Bone · bed clear</div></div>
+      <div><span class="pill ok">Ready</span></div>
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <a class="on" href="#"><i data-icon="layout-grid"></i>Workshop</a>
+    <a href="#"><i data-icon="list-ordered"></i>Jobs</a>
+    <a href="#"><span class="plus"><i data-icon="upload"></i></span></a>
+    <a href="#"><i data-icon="bell"></i>Inbox</a>
+  </nav>
+</div>
+</body>
+</html>

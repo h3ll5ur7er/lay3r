@@ -1,0 +1,40 @@
+name: lay3r
+wikiRoot: docs
+wikiHome: Home.md
+taskRoot: tasks
+taskPrefix: LAY
+statuses:
+  - backlog
+  - todo
+  - in-progress
+  - review
+  - done
+types:
+  - story
+  - feature
+  - name: spike
+    icon: flask-conical
+    tone: purple
+  - name: decision
+    icon: lightbulb
+    tone: yellow
+  - name: architecture
+    icon: gauge
+    tone: blue
+  - name: design
+    icon: palette
+    tone: orange
+  - docs
+  - bug
+  - chore
+fields:
+  - name: milestone
+    type: choice
+    options: [P1, M0, M1, M2, M3]
+  - name: area
+    type: choice
+    options: [architecture, design, frontend, backend, printers, slicing, ops, docs]
+  - name: estimate
+    type: effort
+  - name: depends_on
+    type: tasks

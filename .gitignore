@@ -1,0 +1,9 @@
+# build output
+target/
+node_modules/
+dist/
+.angular/
+# local tooling
+.claude/settings.local.json
+*.log
+__pycache__/

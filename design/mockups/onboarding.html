@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>lay3r · Add a printer</title>
+<link rel="stylesheet" href="assets/lay3r.css" />
+<script src="assets/icons.js"></script>
+<script src="assets/art.js"></script>
+<script src="assets/mock.js"></script>
+<style>
+  .wrap { flex: 1; display: grid; grid-template-columns: 440px 1fr; gap: 22px; padding: 22px 32px 28px; min-height: 0; }
+  h1 { font: 400 44px/1 var(--font-display); margin: 8px 0 6px; }
+  .found { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .dev { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--hairline); }
+  .dev.on { border-color: var(--hot); background: var(--hot-soft); }
+  .dev .ic { width: 42px; height: 42px; border-radius: 11px; background: var(--bg-deep); display: grid; place-items: center; color: var(--text-2); flex: none; }
+  .dev .t { font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .dev .s { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .dev.added { opacity: .55; }
+  .scan { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-3); padding: 4px 2px; }
+  .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--surface-3); border-top-color: var(--hot); }
+  .detail { padding: 26px 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .code { display: flex; gap: 8px; margin-top: 8px; }
+  .code span { width: 44px; height: 54px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--hairline-strong); display: grid; place-items: center; font: 500 22px var(--font-mono); }
+  .code span.cur { border-color: var(--hot); box-shadow: 0 0 0 3px var(--hot-soft); }
+  .step { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+  .step:last-child { border-bottom: 0; }
+  .step .st { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .step .st.ok { background: var(--ok-soft); color: var(--ok); }
+  .step .st.no { background: var(--wait-soft); color: var(--wait); }
+  .step .t { font-weight: 600; font-size: 13.5px; }
+  .step .s { font-size: 12.5px; color: var(--text-3); margin-top: 3px; }
+  .howto { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: 12.5px; color: var(--text-2); }
+  .howto ol { margin: 6px 0 0; padding-left: 18px; }
+  .howto li { margin: 3px 0; }
+  .cap { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .verdict { margin-top: 14px; padding: 16px; border-radius: 14px; border: 1px solid rgba(242, 191, 75, .4); background: var(--wait-soft); }
+  .verdict .t { font-weight: 600; color: var(--wait); display: flex; gap: 8px; align-items: center; }
+  .verdict p { margin: 6px 0 0; font-size: 12.5px; color: var(--text-2); }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail">
+    <div class="logo" data-logo></div>
+    <a href="workshop.html"><i data-icon="layout-grid"></i>Workshop</a>
+    <a href="prepare.html"><i data-icon="cuboid"></i>Prepare</a>
+    <a href="#"><i data-icon="library-big"></i>Library</a>
+    <a href="#"><i data-icon="list-ordered"></i>Jobs</a>
+    <a href="filament.html"><i data-icon="disc-3"></i>Filament</a>
+    <div class="spacer"></div>
+    <a class="on" href="#"><i data-icon="settings"></i>Settings</a>
+    <div class="health"><span class="dot"></span>Pi 5 · 51°</div>
+    <div class="avatar">SR</div>
+  </nav>
+
+  <main class="main">
+    <div class="topbar"><div class="crumbs"><span>Settings</span><i data-icon="chevron-right" class="s"></i><span>Printers</span><i data-icon="chevron-right" class="s"></i><b>Add a printer</b></div></div>
+    <div class="wrap">
+      <div class="col" style="gap:18px;min-height:0">
+        <div>
+          <div class="eyebrow">Step 1 of 3</div>
+          <h1>Which printer?</h1>
+          <div class="muted">lay3r looks on your network and at its USB ports.</div>
+        </div>
+        <div class="card found">
+          <div class="eyebrow">On the network</div>
+          <div class="dev on"><div class="ic"><i data-icon="wifi"></i></div><div class="grow"><div class="t">Bambu Lab A1 mini</div><div class="s mono">0309DA4B1200417 · 192.168.1.57</div></div><i data-icon="chevron-right" class="s"></i></div>
+          <div class="dev added"><div class="ic"><i data-icon="wifi"></i></div><div class="grow"><div class="t">Bambu Lab X1 Carbon <span class="tag">added</span></div><div class="s mono">00M09A3B0901234 · 192.168.1.41</div></div></div>
+          <div class="eyebrow" style="margin-top:8px">On USB</div>
+          <div class="dev"><div class="ic"><i data-icon="usb"></i></div><div class="grow"><div class="t">Creality Ender 5 Pro</div><div class="s">Marlin 2.1.2 · reported by M115 · usb-1a86_USB_Serial-if00</div></div><i data-icon="chevron-right" class="s"></i></div>
+          <div class="dev added"><div class="ic"><i data-icon="usb"></i></div><div class="grow"><div class="t">Original Prusa MK3S+ <span class="tag">added</span></div><div class="s">Prusa-Firmware 3.14 · usb-Prusa_Research_Original_Prusa_i3_MK3_CZPX…</div></div></div>
+          <div class="scan"><span class="spinner"></span>Still listening… a printer not here? <a href="#" style="color:var(--text-2)">Add by IP</a></div>
+        </div>
+      </div>
+
+      <div class="card detail">
+        <div>
+          <div class="eyebrow">Step 2 · Connect</div>
+          <h1 style="font:600 32px/1.1 var(--font-ui);letter-spacing:-0.03em;margin:10px 0 8px">A1 mini</h1>
+          <div class="muted" style="font-size:13px">Enter the LAN access code. You find it on the printer: <b style="color:var(--text)">Settings → LAN Only → Access code</b>.</div>
+          <div class="code"><span>3</span><span>8</span><span>1</span><span>7</span><span>4</span><span>0</span><span>2</span><span class="cur">9</span></div>
+          <div class="faint" style="font-size:12px;margin-top:10px;display:flex;gap:8px"><i data-icon="lock" class="s"></i>Stored encrypted on this server. Never leaves your network.</div>
+
+          <div class="sep" style="margin:22px 0 14px"></div>
+          <div class="eyebrow">Name and colour</div>
+          <div class="row" style="margin-top:10px">
+            <div class="select" style="flex:1;height:44px"><span class="t">A1 mini</span></div>
+            <div class="row" style="gap:6px"><span class="swatch l" style="background:#F09AB8;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--hot)"></span><span class="swatch l" style="background:#2DB59B"></span><span class="swatch l" style="background:#5B7CFA"></span><span class="swatch l" style="background:#E6DFD0"></span></div>
+          </div>
+
+          <div class="sep" style="margin:22px 0 14px"></div>
+          <div class="eyebrow">Profile and safety limits <span class="faint" style="text-transform:none;letter-spacing:0;font-weight:500">· from the vendor profile, editable by the owner</span></div>
+          <div class="col" style="gap:8px;margin-top:12px">
+            <div class="row" style="justify-content:space-between;font-size:13px"><span class="muted">Printer profile</span><span>Bambu Lab A1 mini 0.4 nozzle</span></div>
+            <div class="row" style="justify-content:space-between;font-size:13px"><span class="muted">Build volume</span><span class="mono">180 × 180 × 180</span></div>
+            <div class="row" style="justify-content:space-between;font-size:13px"><span class="muted">Max nozzle / bed</span><span class="mono">300° / 100°</span></div>
+            <div class="row" style="justify-content:space-between;font-size:13px"><span class="muted">Blocked commands</span><span class="mono">M500 M502 M997</span></div>
+          </div>
+          <div class="faint" style="font-size:12px;margin-top:12px;display:flex;gap:8px"><i data-icon="shield-check" class="s"></i>Enforced by lay3r's device service right before the printer. You can tighten them here. Raising them past the hard limits needs the server's config.</div>
+        </div>
+
+        <div>
+          <div class="eyebrow">What lay3r found</div>
+          <div class="step"><div class="st ok"><i data-icon="check" class="s"></i></div><div><div class="t">Printer answers and the identity is pinned</div><div class="s mono">TLS cert SHA-256 4F:9A:…:C2 · CN 0309DA4B1200417</div></div></div>
+          <div class="step"><div class="st ok"><i data-icon="check" class="s"></i></div><div><div class="t">LAN only mode is on</div><div class="s">Firmware 01.04.00 · 0.4 mm nozzle · no AMS lite</div></div></div>
+          <div class="step"><div class="st no"><i data-icon="triangle-alert" class="s"></i></div><div class="grow"><div class="t">Developer mode is off</div><div class="s">This firmware only accepts print commands from Bambu's own apps unless Developer mode is on.</div>
+            <div class="howto">On the printer:
+              <ol><li>Settings → LAN Only (keep it on)</li><li>Turn on <b>Developer mode</b></li><li>Come back here. lay3r checks again on its own.</li></ol>
+              <div class="faint" style="margin-top:6px">Trade-off: Developer mode switches off Bambu cloud and Handy for this printer.</div>
+            </div>
+          </div></div>
+          <div class="verdict">
+            <div class="t"><i data-icon="eye" class="s"></i>For now: monitor only</div>
+            <p>You will see status, temperatures and progress. Starting, pausing and stopping prints unlocks with Developer mode.</p>
+            <div class="cap"><span class="tag"><i data-icon="check" class="s"></i>Status</span><span class="tag"><i data-icon="check" class="s"></i>Temperatures</span><span class="tag" style="opacity:.5"><i data-icon="x" class="s"></i>Start</span><span class="tag" style="opacity:.5"><i data-icon="x" class="s"></i>Pause / stop</span><span class="tag" style="opacity:.5"><i data-icon="x" class="s"></i>Upload</span></div>
+          </div>
+          <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn ghost">Back</button><button class="btn primary">Add as monitor-only<i data-icon="arrow-right" class="s"></i></button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

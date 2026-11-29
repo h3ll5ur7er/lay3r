@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>lay3r · Preview and start</title>
+<link rel="stylesheet" href="assets/lay3r.css" />
+<script src="assets/icons.js"></script>
+<script src="assets/art.js"></script>
+<script src="assets/mock.js"></script>
+<style>
+  .work { flex: 1; display: grid; grid-template-columns: 1fr 392px; min-height: 0; }
+  .viewport { position: relative; margin: 18px 0 24px 32px; border-radius: var(--radius-xl); overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 35%, var(--surface-2) 0%, var(--bg-deep) 75%); border: 1px solid var(--hairline); }
+  .viewport .stage { position: absolute; inset: 0; display: grid; place-items: center; }
+  .viewport .stage svg { width: 100%; height: 100%; }
+  .layers { position: absolute; right: 22px; top: 60px; bottom: 80px; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .layers .rail2 { flex: 1; width: 6px; border-radius: 3px; background: var(--surface-3); position: relative; }
+  .layers .rail2 i { position: absolute; left: 0; right: 0; bottom: 0; height: 66%; border-radius: 3px; background: linear-gradient(0deg, var(--gc-outer), var(--gc-inner)); opacity: .85; }
+  .layers .handle { position: absolute; left: 50%; bottom: 66%; transform: translate(-50%, 50%); background: var(--surface); border: 1px solid var(--hairline-strong); border-radius: 8px; padding: 4px 7px; font: 500 11.5px var(--font-mono); white-space: nowrap; box-shadow: var(--shadow-pop); }
+  .layers .lbl { font: 500 11px var(--font-mono); color: var(--text-3); }
+  .legend { position: absolute; left: 16px; bottom: 16px; right: 16px; display: flex; gap: 8px; align-items: center; }
+  .chip { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 11px; border-radius: 10px; background: var(--surface);
+    border: 1px solid var(--hairline); font-size: 12px; color: var(--text-2); }
+  .ln { width: 14px; height: 3px; border-radius: 2px; }
+  .moves { position: absolute; left: 16px; top: 16px; display: flex; gap: 8px; }
+  .panel { padding: 18px 32px 24px 22px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .big { font: 400 56px/1 var(--font-display); letter-spacing: -0.02em; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; }
+  .stack i { display: block; height: 100%; }
+  .stack-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 12px; color: var(--text-3); }
+  .stack-legend b { color: var(--text-2); font: 500 12px var(--font-mono); margin-left: 4px; }
+  .artifact { padding: 14px; border-radius: 14px; border: 1px solid var(--hairline); }
+  .facts div { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+  .facts b { display: block; font: 500 16px var(--font-mono); letter-spacing: -0.02em; }
+  .facts span { font-size: 11.5px; color: var(--text-3); }
+
+  .sheet.start { right: 24px; top: 24px; bottom: 24px; width: 470px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .sheet h2 { margin: 0; font: 400 34px/1.05 var(--font-display); }
+  .opt { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--hairline); background: var(--surface-2); }
+  .opt .radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--hairline-strong); flex: none; display: grid; place-items: center; }
+  .opt.on { border-color: var(--hot); background: var(--hot-soft); }
+  .opt.on .radio { border-color: var(--hot); }
+  .opt.on .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--hot); }
+  .opt .t { font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .opt .s { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .opt.off { opacity: .55; }
+  .rec { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ok); }
+  .sheet .actions { margin-top: auto; display: flex; gap: 10px; }
+  .sheet .actions .btn.primary { flex: 1; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail">
+    <div class="logo" data-logo></div>
+    <a href="workshop.html"><i data-icon="layout-grid"></i>Workshop</a>
+    <a class="on" href="prepare.html"><i data-icon="cuboid"></i>Prepare</a>
+    <a href="#"><i data-icon="library-big"></i>Library</a>
+    <a href="#"><i data-icon="list-ordered"></i>Jobs<span class="badge">4</span></a>
+    <a href="filament.html"><i data-icon="disc-3"></i>Filament</a>
+    <div class="spacer"></div>
+    <a href="#"><i data-icon="settings"></i>Settings</a>
+    <div class="health"><span class="dot"></span>Pi 5 · 51°</div>
+    <div class="avatar">SR</div>
+  </nav>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumbs"><span>Prepare</span><i data-icon="chevron-right" class="s"></i><b>twisted-planter.3mf</b><i data-icon="chevron-right" class="s"></i><span>Preview</span></div>
+      <div class="grow"></div>
+      <button class="btn ghost"><i data-icon="chevron-left" class="s"></i>Back to plate</button>
+    </div>
+
+    <div class="work">
+      <section class="viewport">
+        <div class="stage" data-art="preview"></div>
+        <div class="moves">
+          <div class="seg"><button class="on">Feature</button><button>Speed</button><button>Width</button><button>Fan</button></div>
+          <div class="chip"><i data-icon="eye" class="s"></i>Travel</div>
+        </div>
+        <div class="layers">
+          <span class="lbl">560</span>
+          <div class="rail2"><i></i><div class="handle">L 370 · 74.2</div></div>
+          <span class="lbl">1</span>
+        </div>
+        <div class="legend">
+          <div class="chip"><span class="ln" style="background:var(--gc-outer)"></span>Outer wall</div>
+          <div class="chip"><span class="ln" style="background:var(--gc-inner)"></span>Inner wall</div>
+          <div class="chip"><span class="ln" style="background:var(--gc-infill)"></span>Top / infill</div>
+          <div class="chip"><span class="ln" style="background:var(--gc-skirt)"></span>Skirt / brim</div>
+          <div class="chip"><span class="ln" style="background:var(--gc-travel)"></span>Travel</div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div><div class="eyebrow">Sliced · 48 s · OrcaSlicer 2.3</div></div>
+        <div class="big">2 h 51 m</div>
+        <div class="facts">
+          <div><b>38 g</b><span>PLA Cobalt</span></div>
+          <div><b>12.6 m</b><span>filament</span></div>
+          <div><b>€ 0.91</b><span>material</span></div>
+        </div>
+        <div class="check done"><div class="box"><i data-icon="check" class="s"></i></div><div><div class="t">No warnings</div><div class="s">Overhangs ≤ 38° · thin walls ok</div></div></div>
+        <div class="sep" style="margin:4px 0"></div>
+        <div>
+          <div class="panel-title" style="margin-bottom:10px">Where the time goes</div>
+          <div class="stack"><i style="width:44%;background:var(--gc-outer)"></i><i style="width:17%;background:var(--gc-inner)"></i><i style="width:24%;background:var(--gc-infill)"></i><i style="width:9%;background:var(--gc-travel)"></i><i style="width:6%;background:var(--gc-skirt)"></i></div>
+          <div class="stack-legend"><span>Outer wall <b>1 h 15</b></span><span>Infill <b>41 m</b></span><span>Inner wall <b>29 m</b></span><span>Travel <b>15 m</b></span></div>
+        </div>
+        <div class="artifact">
+          <div class="row"><i data-icon="file-box" class="s faint"></i><span class="mono" style="font-size:12px">twisted-planter.gcode.3mf</span><span class="faint" style="margin-left:auto;font-size:12px">4.8 MB</span></div>
+          <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">
+            <span class="tag"><i data-icon="shield-check" class="s"></i>X1C</span><span class="tag">0.4 mm</span><span class="tag">Bambu 3MF</span><span class="tag">256 × 256</span><span class="tag mono">sha 9f3c…e1</span>
+          </div>
+          <div class="faint" style="font-size:12px;margin-top:10px">Fingerprint: lay3r refuses to send this file to any other printer, and re-slices instead.</div>
+        </div>
+        <div class="row" style="margin-top:auto"><button class="btn primary lg grow" style="justify-content:center"><i data-icon="printer" class="s"></i>Print…</button><button class="btn lg">Queue</button></div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="scrim"></div>
+<section class="sheet start">
+  <div class="row"><div class="eyebrow">Start · Twisted planter · sliced for X1 Carbon</div><div class="grow"></div><button class="btn sm ghost icon-only"><i data-icon="x" class="s"></i></button></div>
+  <h2>Where should it print?</h2>
+
+  <div class="col" style="gap:8px">
+    <div class="opt on">
+      <div class="radio"></div>
+      <div class="grow"><div class="t">X1 Carbon <span class="tag">queue</span></div><div class="s">Busy until 21:40 · AMS 1 PLA Cobalt · 212 g left</div></div>
+      <span class="swatch l" style="background:#5B7CFA"></span>
+    </div>
+    <div class="opt">
+      <div class="radio"></div>
+      <div class="grow"><div class="t">Ender 5 Pro <span class="rec">fastest</span></div><div class="s">Ready now · re-slice for Ender ≈ 50 s · loaded: PLA Bone</div></div>
+      <span class="swatch l" style="background:#E6DFD0"></span>
+    </div>
+    <div class="opt">
+      <div class="radio"></div>
+      <div class="grow"><div class="t">MK3S+</div><div class="s">Busy until 22:19 · re-slice for MK3S+</div></div>
+      <span class="swatch l" style="background:#5B7CFA"></span>
+    </div>
+    <div class="opt off">
+      <div class="radio"></div>
+      <div class="grow"><div class="t">A1 mini</div><div class="s">Bed not cleared yet: confirm on the A1 mini first</div></div>
+      <span class="swatch l" style="background:#F09AB8"></span>
+    </div>
+  </div>
+
+  <div class="eyebrow" style="margin-top:4px">Before it starts</div>
+  <div class="col" style="gap:8px">
+    <div class="check must"><div class="box"></div><div class="grow"><div class="t">I'll confirm the bed is clear</div><div class="s">The X1 Carbon starts this job only after you tap “Bed is clear” when the gear cup is done.</div></div></div>
+    <div class="check done"><div class="box"><i data-icon="check" class="s"></i></div><div class="grow"><div class="t">Filament matches</div><div class="s">PLA → AMS slot 1 · 212 g ≥ 38 g + 10 % margin</div></div></div>
+    <div class="check done"><div class="box"><i data-icon="check" class="s"></i></div><div class="grow"><div class="t">Artifact fits this printer</div><div class="s">X1C · 0.4 mm · Bambu 3MF · checked again before upload</div></div></div>
+  </div>
+  <div class="row" style="justify-content:space-between;font-size:13px"><span>Auto bed levelling</span><div class="toggle on"></div></div>
+  <div class="row" style="justify-content:space-between;font-size:13px"><span>Timelapse</span><div class="toggle"></div></div>
+
+  <div class="actions">
+    <button class="btn lg ghost">Cancel</button>
+    <button class="btn primary lg"><i data-icon="list-ordered" class="s"></i>Queue on X1 Carbon</button>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,366 @@
+# Residuality analysis input for lay3r.
+# `python3 tools/residuality/residuality.py` renders docs/Architecture/Residuality-analysis/Incidence-matrix.md
+#
+# components: the services of architecture v5 (docs/Architecture/Service-architecture.md)
+# design:     stressors used to DESIGN residues (iteration 2). `affects` = v5 components that change or react.
+# test:       fresh stressors, NOT used for design, to compute the residual index Ri = (Y - X) / S.
+#             survives = no contract change, no change to managers or clients, no physical hazard,
+#             at worst a graceful, visible degradation.
+
+components:
+  Web: Web client
+  Edge: Edge host
+  PM: PrintManager
+  FM: FleetManager
+  LM: LibraryManager
+  SM: SystemManager
+  WM: WatchManager
+  SE: SlicingEngine
+  PE: ProfileEngine
+  CE: CompatibilityEngine
+  SCH: SchedulingEngine
+  TE: ToolpathEngine
+  ME: MeshEngine
+  VE: VisionEngine
+  PA: PrinterAccess
+  FA: FleetAccess
+  JA: JobAccess
+  LA: LibraryAccess
+  PRA: ProfileAccess
+  IA: IdentityAccess
+  NA: NotificationAccess
+  ARA: ArchiveAccess
+  INA: InventoryAccess
+  CA: CameraAccess
+  POA: PowerAccess
+  Sec: Security & Vault
+  Bus: EventBus
+  WQ: WorkQueue
+  Clk: Clock
+
+design:
+  - id: S-01
+    name: Bambu firmware enforces authorization control
+    category: vendor
+    attractor: Control commands rejected; prints can no longer be started from lay3r
+    residue: Capabilities negotiated at connect (control vs monitor-only); plain-language guidance to enable Developer Mode; firmware version matrix; recorded-traffic contract tests
+    affects: [PA, FM, Web]
+  - id: S-02
+    name: Bambu changes the MQTT report schema
+    category: vendor
+    attractor: Twin shows wrong or missing values; strict parser crashes
+    residue: Tolerant reader in the adapter; unknown fields ignored; every value time-stamped; staleness shown
+    affects: [PA]
+  - id: S-03
+    name: USB device paths swap after a re-plug
+    category: hardware
+    attractor: Job for the Prusa is streamed to the Ender
+    residue: Identity by /dev/serial/by-id and M115 fingerprint, verified before every delivery
+    affects: [PA, FA]
+  - id: S-04
+    name: Serial line noise causes checksum errors
+    category: hardware
+    attractor: Corrupted moves, layer shifts, stalls
+    residue: Line numbers + checksums always; resend state machine; property tests against the virtual printer
+    affects: [PA]
+  - id: S-05
+    name: Opening the port resets the Prusa (DTR) during an SD print
+    category: hardware
+    attractor: Print killed by reconnecting
+    residue: DTR/HUPCL off; never reopen a port that may be printing; reset detected from the start banner
+    affects: [PA]
+  - id: S-06
+    name: App process crashes or is redeployed during a host-streamed print
+    category: software
+    attractor: 14-hour print dies at hour 9
+    residue: Device sessions in a separate, rarely-updated process lay3r-deviced (ADR-004); app reconciles on start
+    affects: [PA, PM]
+  - id: S-07
+    name: Power outage in the basement
+    category: environment
+    attractor: All prints lost, database half-written, jobs stuck in Running
+    residue: SQLite WAL; boot-time reconciliation (Running -> Interrupted); prefer on-printer delivery for long prints
+    affects: [PM, JA, PA]
+  - id: S-08
+    name: The Pi's SD card dies
+    category: hardware
+    attractor: Library, profiles and history lost
+    residue: Scheduled backups through ArchiveAccess; recommend NVMe/SSD; restore wizard
+    affects: [SM, ARA]
+  - id: S-09
+    name: Disk fills up with G-code and timelapses
+    category: operations
+    attractor: Uploads, slicing and the database fail at random
+    residue: Quotas, housekeeping, free-space preflight before upload and slicing
+    affects: [SM, LA, JA, WQ]
+  - id: S-10
+    name: Slicer crashes or hangs on a bad mesh
+    category: software
+    attractor: Stuck slicing jobs; zombie processes eat RAM
+    residue: Timeouts, kill on cancel, error mapping; MeshEngine validates first
+    affects: [SE, WQ]
+  - id: S-11
+    name: Slicer upgrade changes CLI flags or profile keys
+    category: dependency
+    attractor: Slicing fails or silently ignores settings
+    residue: Pinned engine version per adapter; golden-slice regression tests; dialect versioning
+    affects: [SE, PE]
+  - id: S-12
+    name: Slicer has no ARM64 build
+    category: dependency
+    attractor: No slicing on the Pi at all
+    residue: RemoteWorker adapter (slice on another LAN machine); PrusaSlicer fallback; build from source
+    affects: [SE]
+  - id: S-13
+    name: Slicing is slow or runs out of memory on the Pi; several requests at once
+    category: capacity
+    attractor: The Pi swaps; streaming stutters; UI freezes
+    residue: WorkQueue with concurrency 1, memory limit, low CPU priority; honest ETA; remote worker
+    affects: [SE, WQ, Web]
+  - id: S-14
+    name: 500 MB upload over flaky Wi-Fi
+    category: capacity
+    attractor: Upload restarts from zero forever
+    residue: Resumable chunked uploads; streaming hash; configurable limit
+    affects: [Edge, LA]
+  - id: S-15
+    name: Malicious 3MF (zip bomb, path traversal)
+    category: security
+    attractor: Disk filled, files overwritten outside the store
+    residue: Size and ratio limits; names from archives never become paths; slicer sandbox
+    affects: [ME, LA, SE]
+  - id: S-16
+    name: A new kind of printer is bought (e.g. PrusaLink)
+    category: business
+    attractor: Special cases spread through the code
+    residue: New PrinterAccess adapter only; delivery strategies declared by the adapter
+    affects: [PA]
+  - id: S-17
+    name: The Ender is converted to Klipper
+    category: business
+    attractor: Serial driver no longer applies
+    residue: Moonraker adapter with upload-and-start strategy
+    affects: [PA]
+  - id: S-18
+    name: Nozzle swapped 0.4 -> 0.6 without telling lay3r
+    category: human
+    attractor: Under-extruded, failed print
+    residue: Fingerprint includes nozzle; reported nozzle (Bambu) compared; readiness check asks after maintenance
+    affects: [CE, FM, PA]
+  - id: S-19
+    name: A Bambu artifact is sent to the Prusa
+    category: human
+    attractor: Nozzle crashes into the bed
+    residue: Artifact fingerprint checked by CompatibilityEngine and again by PrinterAccess (ADR-006)
+    affects: [CE, PA]
+  - id: S-20
+    name: Two people start a job on the same printer at once
+    category: concurrency
+    attractor: Interleaved G-code streams
+    residue: Atomic reservation in JobAccess; single writer per printer in deviced
+    affects: [PM, JA, PA]
+  - id: S-21
+    name: Wi-Fi to a Bambu drops mid-print
+    category: network
+    attractor: Job wrongly marked as failed; queue starts the next job
+    residue: Running(unobserved) state; reconcile from pushall on reconnect; printer keeps printing
+    affects: [PA, FM, PM]
+  - id: S-22
+    name: Browser closed in the middle of slicing
+    category: human
+    attractor: Lost work, orphaned slices
+    residue: Slicing is a server-side WorkQueue job attached to a persisted draft
+    affects: [WQ, PM]
+  - id: S-23
+    name: Watching from a phone over a slow VPN
+    category: network
+    attractor: Dashboard lags or never loads
+    residue: Deltas with sequence numbers; snapshots instead of video; compressed WebSocket
+    affects: [Edge, Bus, Web]
+  - id: S-24
+    name: A compromised IoT device on the LAN calls the API
+    category: security
+    attractor: Arbitrary G-code sent to printers
+    residue: Authentication everywhere; no unauthenticated control; Origin and CSRF checks
+    affects: [Edge, Sec]
+  - id: S-25
+    name: The owner port-forwards lay3r to the internet
+    category: security
+    attractor: Brute force on login; printers controllable from the internet
+    residue: Login rate limits and lockout; warning in System health; VPN guide
+    affects: [Edge, Sec, SM]
+  - id: S-26
+    name: The Bambu access code leaks through a backup
+    category: security
+    attractor: Anyone with the backup can control the printer
+    residue: Secrets encrypted in the vault; vault key excluded from backups by default
+    affects: [Sec, FA, ARA]
+  - id: S-27
+    name: Thermal runaway during an unattended print
+    category: safety
+    attractor: Fire
+    residue: Firmware protection required (onboarding checklist); temperature anomaly alerts; smart-plug cut-off (M3)
+    affects: [FM, POA, NA]
+  - id: S-28
+    name: Bed not cleared before a remote start
+    category: safety
+    attractor: Nozzle crashes into the previous part
+    residue: AwaitingBedClear readiness; explicit confirmation; camera check (M3)
+    affects: [FM, PM, Web]
+  - id: S-29
+    name: Filament runs out mid-print
+    category: hardware
+    attractor: Print "finishes" with air
+    residue: Printer runout event -> Paused(needs attention) + notification
+    affects: [PA, FM, NA]
+  - id: S-30
+    name: Pi without RTC boots with the wrong time
+    category: environment
+    attractor: Wrong durations; TLS validation fails
+    residue: Clock utility (monotonic durations); certificate pinning that does not depend on dates
+    affects: [Clk, PA]
+  - id: S-31
+    name: Offline at a maker faire with one USB printer
+    category: business
+    attractor: No server, no printing
+    residue: Tauri embedded host mode with the same contracts
+    affects: [Web, Edge]
+  - id: S-32
+    name: Server moves from the Pi to a desktop PC
+    category: operations
+    attractor: Paths and device IDs no longer match
+    residue: Portable backups; re-bind wizard for serial printers
+    affects: [ARA, FA]
+  - id: S-33
+    name: Angular major upgrade
+    category: dependency
+    attractor: Client rewrite
+    residue: No business logic in the client; generated API client; isolated design system
+    affects: [Web]
+  - id: S-34
+    name: 100 MB G-code preview on a phone
+    category: capacity
+    attractor: Browser tab crashes
+    residue: Server-side layer index (ToolpathEngine); layers streamed on demand; level of detail
+    affects: [TE, Web]
+  - id: S-35
+    name: The farm grows to 10+ printers
+    category: capacity
+    attractor: CPU saturation, telemetry storms
+    residue: Async session per printer; coalesced telemetry; nothing O(n^2) in fan-out
+    affects: [PA, Bus, FM]
+  - id: S-36
+    name: The owner adopts Spoolman
+    category: business
+    attractor: Two filament databases drift apart
+    residue: InventoryAccess adapter for Spoolman
+    affects: [INA]
+  - id: S-37
+    name: Camera streams saturate the Pi
+    category: capacity
+    attractor: Streaming stutters, prints get blobs
+    residue: Streams on demand; snapshots by default; relay, never transcode
+    affects: [CA, WM]
+  - id: S-38
+    name: AI false positive
+    category: software
+    attractor: A good 10-hour print is cancelled
+    residue: Pause, never cancel; human confirms; per-printer thresholds
+    affects: [WM, VE]
+  - id: S-39
+    name: Home Assistant integration wanted
+    category: business
+    attractor: Parallel API surface
+    residue: HA bridge is just another client of the Edge and the bus
+    affects: [Edge]
+  - id: S-40
+    name: AGPL slicer code linked into lay3r
+    category: legal
+    attractor: Licence obligations for the whole product
+    residue: Process boundary; no linking (ADR-003)
+    affects: [SE]
+  - id: S-41
+    name: Owner takes a year off; dependencies rot
+    category: operations
+    attractor: Nothing builds; security holes
+    residue: Pinned toolchains; Renovate; small dependency set in deviced; reproducible builds
+    affects: [Web, Edge, PA]
+  - id: S-42
+    name: A child starts random prints
+    category: human
+    attractor: Wasted filament; unsafe unattended prints
+    residue: Roles; guest requests need approval
+    affects: [Sec, PM, IA]
+  - id: S-43
+    name: Energy price spikes; print at night
+    category: business
+    attractor: Manual juggling
+    residue: TimeWindow scheduling policy; bed-clear gate still human
+    affects: [SCH]
+  - id: S-44
+    name: Owner wants Bambu cloud features (Handy) too
+    category: vendor
+    attractor: Developer Mode excludes the cloud
+    residue: Documented trade-off; monitor-only capability level; decision for the owner
+    affects: [PA, FM]
+  - id: S-45
+    name: MakerWorld 3MF with plates, painted supports, per-object settings
+    category: business
+    attractor: Settings lost; wrong print
+    residue: Plates are first-class; the 3MF is passed through to the engine unmodified
+    affects: [ME, SE, LA]
+  - id: S-46
+    name: Multi-colour print with AMS mapping
+    category: business
+    attractor: Wrong colours in wrong slots
+    residue: Filament mapping step; AMS state in the twin; mapping in StartOptions
+    affects: [CE, FM, PA, Web]
+  - id: S-47
+    name: We deploy a broken build
+    category: software
+    attractor: lay3r down while printers print
+    residue: deviced unaffected; health check; reversible migrations; previous binary kept
+    affects: [SM, JA]
+  - id: S-48
+    name: A macro contains dangerous G-code
+    category: safety
+    attractor: EEPROM wiped, heater overdriven
+    residue: Safety envelope enforced in PrinterAccess; owner role for raw commands
+    affects: [PA, Sec]
+
+test:
+  - {id: T-01, name: Prusa Core One with PrusaLink is added, v0: false, v1: true, v5: true}
+  - {id: T-02, name: USB hub brownout drops both serial printers mid-print, v0: false, v1: false, v5: true}
+  - {id: T-03, name: OrcaSlicer is abandoned or changes licence, v0: false, v1: true, v5: true}
+  - {id: T-04, name: A resin (MSLA) printer is added, v0: false, v1: false, v5: false}
+  - {id: T-05, name: A laser module is fitted to the Ender, v0: false, v1: true, v5: true}
+  - {id: T-06, name: The Pi throttles under slicing plus streaming, v0: false, v1: false, v5: true}
+  - {id: T-07, name: Old kiosk tablet without WebGL2, v0: false, v1: true, v5: true}
+  - {id: T-08, name: New plate needs a bed mesh before every print, v0: true, v1: true, v5: true}
+  - {id: T-09, name: A second lay3r (Tauri on a laptop) connects to the same Bambu, v0: false, v1: false, v5: true}
+  - {id: T-10, name: A1 mini firmware stops reporting layer numbers, v0: false, v1: false, v5: true}
+  - {id: T-11, name: Owner wants a Docker deployment, v0: true, v1: true, v5: true}
+  - {id: T-12, name: Slice on the gaming PC while printers stay on the Pi, v0: false, v1: false, v5: true}
+  - {id: T-13, name: DST change during an overnight print, v0: false, v1: true, v5: true}
+  - {id: T-14, name: A database migration fails during an update, v0: false, v1: false, v5: true}
+  - {id: T-15, name: A friend in another household uses the instance over VPN, v0: false, v1: true, v5: true}
+  - {id: T-16, name: Accidental cancel tap on the phone, v0: false, v1: true, v5: true}
+  - {id: T-17, name: A fifth printer (Bambu P1S) is bought, v0: true, v1: true, v5: true}
+  - {id: T-18, name: A serial library bug panics the reader task, v0: false, v1: false, v5: true}
+  - {id: T-19, name: Owner wants multi-colour painting in the browser, v0: false, v1: false, v5: false}
+  - {id: T-20, name: Owner sells parts and must prove what was printed when, v0: false, v1: true, v5: true}
+  - {id: T-21, name: The Bambu access code is refreshed on the printer, v0: false, v1: false, v5: true}
+
+# Direct call dependencies in v5 (utilities and the bus are used by everyone and left out,
+# except where a component publishes facts to the bus).
+calls:
+  Web: [Edge]
+  Edge: [PM, FM, LM, SM, WM, Bus, Sec]
+  PM: [SE, PE, CE, SCH, TE, PA, JA, FA, LA, PRA, WQ, Bus]
+  FM: [CE, TE, PA, FA, PRA, POA, Bus]
+  LM: [ME, PE, LA, PRA, JA, INA]
+  SM: [IA, ARA, NA, Sec, JA, LA]   # JA/LA: Prune verbs for housekeeping (residue of hidden coupling JA–SM)
+  WM: [VE, CA, PA]
+  SE: [PRA, LA]
+  PA: [Bus, Sec, Clk]
+  IA: [Sec]
