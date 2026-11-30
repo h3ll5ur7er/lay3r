@@ -3,7 +3,7 @@
 **lay3r** is a self-hosted 3D-printing workshop in the browser. It runs in a Proxmox VM (or on a Raspberry Pi 5), with a small device node next to the printers. You upload a model, slice it on the server, and send it to a printer. You can do that from any device on the network, and none of them needs a slicer installed.
 
 > [!NOTE]
-> Status: Phase 1 is reviewed and the owner decided the open questions (2026-11-30). **M0, spikes and de-risking**, is in progress. See [[Roadmap]].
+> Status: **M0 is done as far as it can be without hardware.** The slicer, the serial streaming, the device node link and the Bambu protocol are proven in tests ([[Architecture/Spikes]]). **Next: the [[Development/Hand-off]] to the local machine with the printers.** M1 has started: the Workshop dashboard runs in the Angular app.
 
 [TOC]
 

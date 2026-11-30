@@ -4,5 +4,7 @@
 //! send. The I/O (serial ports, TLS sockets) is a thin layer around them in deviced.
 #![forbid(unsafe_code)]
 
+pub mod bambu;
 pub mod envelope;
 pub mod marlin;
+pub mod mqtt;

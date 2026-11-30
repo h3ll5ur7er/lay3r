@@ -3,6 +3,7 @@
 [SUBPAGES]
 
 - [[Development/Coding-guidelines]]: craft principles, Rust and Angular rules, tests, workflow.
+- [[Development/Hand-off]]: the switch to the local machine with the printers (M0 hardware checks).
 
 ## Repository layout (target)
 

@@ -14,9 +14,16 @@ Decisions only the owner can make. Each one has the problem, the options, a reco
 
 **Recommendation: (a) a Pi 3 with a 64-bit OS.** **Reasoning:** one ARM target (aarch64) for both the Pi 3 and the Pi 5 means one build and one test matrix. A Pi 2 works too (Rust targets armv7 well), but adds a second target for little gain. Keep the Pi 5 as a spare node or an all-in-one fallback (topology B).
 
-### D-10 Bambu: LAN with Developer Mode, or cloud MQTT? (decided in spike [[LAY-20]])
+### D-10 Bambu: Developer Mode per printer (input needed before the Bambu part of the hand-off)
 
-The open plugins can print through Bambu's cloud without Developer Mode, which keeps Bambu Handy working. LAN with Developer Mode needs no internet. Both are planned behind one adapter (ADR-013). After the spike you will get a short comparison and choose per printer.
+**Problem:** The protocol study ([[Architecture/Printer-protocols/Bambu-LAN]]) shows that without Developer Mode, every command that *controls* a Bambu printer must be signed with Bambu's own app key. lay3r does not use extracted keys (ADR-013). So, per printer:
+
+| Option | Result |
+| --- | --- |
+| **Developer Mode on** (with LAN-only mode) | Full control from lay3r. No Bambu cloud or Handy for that printer |
+| Developer Mode off | lay3r shows status, temperatures and progress (monitor-only). Bambu Studio still starts the prints |
+
+**Recommendation:** as in D-3: **the A1 mini with Developer Mode first**, while the X1C stays monitor-only until M2's soak test passes. **Reasoning:** the risk stays on the smaller printer, and you keep your current X1C workflow.
 
 ## Decided (2026-11-30)
 

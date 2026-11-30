@@ -9,18 +9,20 @@ What we know about talking to each printer, and what still has to be verified. T
 
 ## Bambu Lab X1C and A1 mini (LAN)
 
+The full reference, with sources, is in [[Architecture/Printer-protocols/Bambu-LAN]]. The essentials and the corrections to Phase 1's assumptions:
+
 | Aspect | Detail | Status |
 | --- | --- | --- |
-| Mode | **LAN-only mode** with **Developer Mode** enabled, on firmware with Bambu's *authorization control* (since early 2025). Without Developer Mode, third-party control commands are rejected and only Bambu Connect / Bambu Studio may control the printer. Developer Mode turns off the cloud features, Bambu Handy included | verify per firmware version |
-| Status and control | MQTT 3.1.1 over TLS, port **8883**. User `bblp`, password = the 8-character LAN access code. Topics `device/<serial>/report` (printer → us) and `device/<serial>/request` (us → printer). `{"pushing":{"command":"pushall"}}` asks for the full state. After that, reports are partial deltas that must be merged | verify |
-| TLS | The printer presents a certificate issued by Bambu's own CA, with the serial number as the CN. It is not trusted by a default trust store. We **pin** it on first use (TOFU) and alarm when it changes | verify |
-| File upload | FTPS with implicit TLS, port **990**, same credentials. It writes to the SD card (X1C) or the internal storage/SD (A1 mini) | verify |
-| Start | `{"print":{"command":"project_file","param":"Metadata/plate_1.gcode","url":"file:///sdcard/<name>.3mf","subtask_name":…,"use_ams":…,"ams_mapping":[…],"bed_leveling":true,"timelapse":false,…}}` | verify field set per model |
-| Job format | **Sliced 3MF** (`.gcode.3mf`): a ZIP with `Metadata/plate_N.gcode`, its MD5, plate JSON and thumbnails. Plain `.gcode` is possible (`gcode_file` command), but some features need the 3MF | verify which slicers write a 3MF the printer accepts |
-| Control | `pause`, `resume`, `stop`, `print_speed` (levels 1 to 4), `gcode_line` (raw G-code, e.g. temperatures) | verify |
-| Camera | X1C: RTSPS on port **322** (`/streaming/live/1`) when "LAN live view" is enabled. A1 mini: a proprietary JPEG-frame stream over TLS on port **6000** | verify (M3) |
-| Discovery | SSDP-style broadcasts on UDP **2021** with the serial number, model and IP | verify |
-| AMS | Reported in `print.ams`: trays with type, colour and RFID data. The X1C has an AMS (owner to confirm). An AMS lite is optional on the A1 mini | owner to confirm |
+| Mode | **Developer Mode is required.** With it off ("secured", detectable as `print.fun` bit 29), every `print` and `upgrade` command (start, pause, stop and `gcode_line` included) must be **RSA-signed with Bambu's shared app key** from their plugin. LAN-only mode alone does not lift this. lay3r does not use extracted keys (ADR-013), so **without Developer Mode a printer is monitor-only** | confirmed by research |
+| Status and control | MQTT 3.1.1 over TLS, port **8883**, user `bblp`, password = LAN access code. Topics `device/<serial>/report` and `device/<serial>/request`. `{"pushing":{"sequence_id":"…","command":"pushall","version":1,"push_target":1}}` returns the full state. **Later reports (`msg:1`) are partial and must be deep-merged.** A missing key means unchanged, never zero | confirmed |
+| `sequence_id` | A decimal **string**, unique per command, best within 20000–29999. A reused id is rejected (`84033544`). Values above 2³¹ can hang the AMS | new |
+| Connections | P1-series printers have only about **2 MQTT slots**, and one is used by the cloud. A session closed without `DISCONNECT` blocks a slot for about 1.5× the keepalive. Use a short keepalive (20 s) and always disconnect cleanly | new |
+| TLS | Leaf certificate `CN=<serial>`, no SAN, issued by a device CA that is not in any bundle. **SNI = serial.** Pin the leaf on first use (TOFU) | confirmed |
+| File upload | FTPS with implicit TLS on **990** (X1, P1, A1) to the root. Quirks: ignore the IP in the PASV reply and use the control host; start the data-channel TLS after `150`; send `close_notify` before reading `226`. Newer models (P2S, H2, X2D) upload over TLS port 6000 instead | confirmed |
+| Start | `project_file` with **`url: "ftp://<name>.gcode.3mf"`** after an FTPS upload, not `file:///sdcard/…` (corrected), `param: "Metadata/plate_1.gcode"`, `md5`, `ams_mapping`, `use_ams`, `bed_leveling`, `timelapse`, … | corrected |
+| Control | `pause`, `resume`, `stop`, `print_speed` (levels 1–4), `gcode_line`: all `print` commands, so all need Developer Mode | confirmed |
+| Camera | X1C: RTSPS on port 322 (with "LAN live view" on). A1 and P1: JPEG frames over TLS on port 6000, with an auth packet | confirmed (M3) |
+| Discovery | SSDP-style NOTIFY on UDP **2021** (and 1990), with serial, model, IP and name | confirmed |
 
 ## Prusa MK3S+ (USB serial)
 

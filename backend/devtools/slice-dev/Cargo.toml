@@ -10,6 +10,9 @@ publish = false
 lay3r-mesh = { path = "../../crates/mesh" }
 lay3r-slicer = { path = "../../crates/slicer" }
 lay3r-toolpath = { path = "../../crates/engines/toolpath" }
+lay3r-printer-access = { path = "../../crates/access/printer" }
+lay3r-deviced = { path = "../../hosts/deviced" }
+lay3r-node = { path = "../../crates/node" }
 
 [lints]
 workspace = true

@@ -206,3 +206,15 @@ pub fn client_config(
         )?;
     Ok(Arc::new(cfg))
 }
+
+/// Client config for talking to a *printer* (Bambu MQTT/FTPS): TLS 1.2 or 1.3, no client
+/// certificate, the printer's self-signed leaf accepted on first use and pinned afterwards.
+pub fn device_client_config(pin: Option<String>) -> Result<Arc<rustls::ClientConfig>, Error> {
+    let p = provider();
+    let cfg = rustls::ClientConfig::builder_with_provider(p.clone())
+        .with_protocol_versions(&[&rustls::version::TLS13, &rustls::version::TLS12])?
+        .dangerous()
+        .with_custom_certificate_verifier(Arc::new(PinnedServer { pin, provider: p }))
+        .with_no_client_auth();
+    Ok(Arc::new(cfg))
+}

@@ -6,4 +6,5 @@
   1. **LAN** (MQTT/TLS 8883, FTPS 990, camera). This is the default, needs no internet and works with Developer Mode.
   2. **Cloud MQTT**, as the open plugins do. It keeps Bambu Handy working without Developer Mode, at the cost of an internet dependency. It is optional and evaluated in the spike.
 - **Rule:** we do not embed or distribute keys or certificates extracted from Bambu software. If a transport only works with such material, it is documented as unsupported. Developer Mode is the supported LAN path.
+- **Research result ([[Architecture/Printer-protocols/Bambu-LAN]]):** without Developer Mode, every control command must be signed with Bambu's shared app key, which only ships inside Bambu's own software. By the rule above, lay3r therefore supports Bambu control **only with Developer Mode**. Without it the printer is monitor-only (status, temperatures, progress). The cloud transport also needs a Bambu account token and an internet connection, so it stays optional and is not planned before M3.
 - **Consequences:** The capability set per printer also says *which* transport is active. The recorded traffic from the spike becomes the contract-test fixtures.

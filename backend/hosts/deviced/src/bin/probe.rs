@@ -14,6 +14,12 @@
 //! ```
 //! serves a simulated Marlin printer on a pseudo-terminal and prints its path (try deviced or
 //! this probe without hardware).
+//!
+//! ```text
+//! lay3r-probe bambu <ip> <serial> <access-code> [--seconds 30] [--out transcript.jsonl]
+//! ```
+//! read-only: TLS (SNI = serial, leaf fingerprint shown for pinning), MQTT login, firmware
+//! versions, live state, and whether Developer Mode is on. Sends no print commands.
 
 use std::io::Write as _;
 use std::path::PathBuf;
@@ -178,21 +184,67 @@ fn virtual_printer(args: &[String]) -> std::io::Result<()> {
     let path = nix::unistd::ttyname(&pty.slave).map_err(std::io::Error::other)?;
     lay3r_deviced::serial::configure(&std::fs::File::from(pty.slave.try_clone()?), 115_200)?;
     println!("virtual {fw:?} printer on {}", path.display());
+    // non-blocking, so simulated time (heating, homing) advances while the host waits
+    let flags = nix::fcntl::OFlag::from_bits_truncate(
+        nix::fcntl::fcntl(&pty.master, nix::fcntl::FcntlArg::F_GETFL)
+            .map_err(std::io::Error::other)?,
+    );
+    nix::fcntl::fcntl(
+        &pty.master,
+        nix::fcntl::FcntlArg::F_SETFL(flags | nix::fcntl::OFlag::O_NONBLOCK),
+    )
+    .map_err(std::io::Error::other)?;
     let mut master = std::fs::File::from(pty.master);
     let mut vm = lay3r_sim::VirtualMarlin::new(fw);
     let mut buf = [0u8; 4096];
     let _keep_slave_open = pty.slave;
+    let mut last_tick = std::time::Instant::now();
     loop {
-        let n = master.read(&mut buf).unwrap_or(0);
+        let n = match master.read(&mut buf) {
+            Ok(n) => n,
+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => 0,
+            Err(e) => return Err(e),
+        };
         vm.receive(&buf[..n]);
-        vm.tick(0.05);
+        if last_tick.elapsed() >= Duration::from_millis(250) {
+            vm.tick(last_tick.elapsed().as_secs_f64() * 4.0); // heaters run 4× faster than real
+            last_tick = std::time::Instant::now();
+        }
         for r in vm.take_replies() {
             master.write_all(format!("{r}\n").as_bytes())?;
         }
         if n == 0 {
-            std::thread::sleep(Duration::from_millis(5));
+            std::thread::sleep(Duration::from_millis(1));
         }
     }
+}
+
+fn bambu(args: &[String]) -> std::io::Result<()> {
+    let [ip, serial, code, ..] = args else {
+        return Err(std::io::Error::other(
+            "usage: lay3r-probe bambu <ip> <serial> <access-code>",
+        ));
+    };
+    let opt = |n: &str| {
+        args.iter()
+            .position(|a| a == n)
+            .and_then(|i| args.get(i + 1))
+            .cloned()
+    };
+    let seconds: u64 = opt("--seconds").and_then(|s| s.parse().ok()).unwrap_or(30);
+    let out = opt("--out");
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?
+        .block_on(lay3r_deviced::bambu::probe(
+            ip,
+            8883,
+            serial,
+            code,
+            seconds,
+            out.as_deref(),
+        ))
+        .map(|_| ())
 }
 
 fn main() {
@@ -200,11 +252,15 @@ fn main() {
     let result = match args.first().map(String::as_str) {
         Some("serial") => serial(&args[1..]),
         Some("virtual-printer") => virtual_printer(&args[1..]),
+        Some("bambu") => bambu(&args[1..]),
         _ => {
             eprintln!(
                 "usage: lay3r-probe serial <port> [--baud 115200] [--out transcript.jsonl] [--reopen]"
             );
             eprintln!("       lay3r-probe virtual-printer [--creality]");
+            eprintln!(
+                "       lay3r-probe bambu <ip> <serial> <access-code> [--seconds 30] [--out transcript.jsonl]"
+            );
             std::process::exit(2);
         }
     };

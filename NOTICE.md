@@ -17,4 +17,5 @@ Code ported or adapted from other projects carries a header comment naming the s
 | lay3r file | Source project | Licence |
 | --- | --- | --- |
 | `backend/crates/slicer` (flow model, wall spacing) | Slic3r / PrusaSlicer flow math (`Flow::spacing`): re-implemented from the published formula, no code copied | AGPL-3.0 (reference) |
+| `docs/Architecture/Printer-protocols/Bambu-LAN.md` (protocol facts) | open-bamboo-networking by ClusterM (research notes and sources, read as documentation, no code copied) | AGPL-3.0-or-later (reference) |
 | `backend/crates/engines/toolpath` (junction deviation) | Marlin planner (`junction_deviation`): re-implemented from the documented model | GPL-3.0 (reference) |

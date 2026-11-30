@@ -7,6 +7,7 @@ version.workspace = true
 
 [dependencies]
 thiserror.workspace = true
+serde_json.workspace = true
 
 [dev-dependencies]
 lay3r-sim = { path = "../../sim" }

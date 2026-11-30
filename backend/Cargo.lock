@@ -473,6 +473,7 @@ version = "0.1.0"
 dependencies = [
  "lay3r-sim",
  "proptest",
+ "serde_json",
  "thiserror",
 ]
 
@@ -484,7 +485,10 @@ version = "0.1.0"
 name = "lay3r-slice-dev"
 version = "0.1.0"
 dependencies = [
+ "lay3r-deviced",
  "lay3r-mesh",
+ "lay3r-node",
+ "lay3r-printer-access",
  "lay3r-slicer",
  "lay3r-toolpath",
 ]
