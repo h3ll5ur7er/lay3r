@@ -98,11 +98,11 @@ The **most safety-critical hop**: everything that reaches a heater passes here. 
 
 | | Threat | Mitigation | Risk | Status |
 | --- | --- | --- | --- | --- |
-| S | Another device on the LAN (or another local process) connects to deviced and sends commands. A rogue "app" or a rogue "node" | **Mutual TLS** with certificates pinned at pairing: the owner enters a one-time code shown by `lay3r-deviced pair`. No pairing, no connection. Local topology: a socket in `/run/lay3r/`, mode 0660, plus `SO_PEERCRED`. deviced listens on no other port | High | ✅ 🧪 |
+| S | Another device on the LAN (or another local process) connects to deviced and sends commands. A rogue "app" or a rogue "node" | **Mutual TLS 1.3** with certificates pinned at pairing. The owner enters a one-time code shown by `lay3r-deviced --pair`. **SPAKE2** means no offline guessing, the code is single-use, and the confirmation binds both fingerprints (relays detected). Proven in [[Architecture/Spikes/Device-node-link]]. Local topology: a socket in `/run/lay3r/`, mode 0660, plus `SO_PEERCRED` | High | ✅ |
 | T | Commands or artifacts modified on the way. A stale command replayed after a restart | Messages carry a `JobId`, a reservation token and a monotonic sequence. deviced rejects starts without a valid token and **verifies the artifact hash** before streaming | High | ✅ |
 | R | deviced acted, but the app has no record | deviced keeps its own small append-only journal (commands, starts, aborts, resets) and the app reconciles from it | Medium | ✅ |
 | I | Telemetry, file names and camera frames readable on the LAN | Encrypted by mutual TLS | Low | ✅ |
-| D | The app floods deviced. A protocol version mismatch after an update | A bounded command queue per printer. A versioned protocol with a handshake: on mismatch deviced stays in monitor mode, and running streams continue | Medium | ✅ |
+| D | The app floods deviced (an emergency stop stuck behind an upload). A protocol version mismatch after an update | **Separate control and bulk connections** (1.6 ms emergency stop during a 20 MB upload). | A bounded command queue per printer. A versioned protocol with a handshake: on mismatch deviced stays in monitor mode, and running streams continue | Medium | ✅ |
 | E | The app (larger attack surface) is compromised and uses deviced to overheat a printer | **The safety envelope is enforced in deviced** (max temperatures, forbidden commands, no motion while printing) whatever the app says. Two tiers: **hard limits** live in a root-owned deviced config and cannot be changed through the app. The owner can only **tighten** limits in the UI (atomic reload, audited, MB-9) | **High** | ✅ 🧪 |
 
 ## H-09 deviced → Bambu MQTT (TLS, TB-3)

@@ -1,0 +1,18 @@
+[package]
+name = "lay3r-node"
+description = "Device node core (lay3r-deviced): node protocol, journal, artifact cache, printer sessions — sans-IO"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+lay3r-printer-access = { path = "../access/printer" }
+lay3r-sim = { path = "../sim" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+base64.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

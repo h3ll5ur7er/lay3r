@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used)] // integration-test helpers may unwrap
 //! The streamer against the virtual Marlin printer, through a noisy line.
 //!
 //! The central invariant of host streaming (STRIDE H-12 T, residuality S-04): whatever the line

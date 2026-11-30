@@ -8,4 +8,7 @@
   - **The node caches artifacts locally** before a print starts. A host-streamed print continues if the VM reboots or the network fails (new stressors N-1, N-2).
   - **The transport is mutual TLS** with certificates pinned when the node is paired. The owner enters a one-time pairing code shown by the node (`lay3r-deviced pair`). The protocol is versioned and message-based, as before.
   - **The node buffers telemetry and journal entries** while the app is unreachable, and replays them by sequence number when it is back.
+  - **Two connections per app** (spike [[LAY-24]]): a *control* connection for commands and the journal, and a *bulk* connection for artifact uploads, so the emergency stop never waits behind upload bytes (head-of-line blocking).
+  - **Pairing uses SPAKE2.** The confirmation binds both TLS certificate fingerprints, so the short code cannot be guessed offline and relays are detected.
+  - **Jobs stream from the on-disk cache.** A node never holds a job in memory (measured: 17 MB for 4 streaming printers).
 - **Consequences:** TB-2 becomes a network boundary ([[Architecture/STRIDE]] H-08 updated). There are cross-compilation targets for `aarch64-unknown-linux-gnu` and `armv7-unknown-linux-gnueabihf`. A Pi 2 has 1 GB of RAM, so deviced must stay small (a budget of < 50 MB RSS with 4 printers, verified in a spike).

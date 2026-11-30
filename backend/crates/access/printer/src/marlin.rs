@@ -90,12 +90,16 @@ struct Sent {
     program_index: Option<usize>,
 }
 
-#[derive(Debug, Clone)]
+/// Where program lines come from. Lines are pulled lazily, so a 100 MB job never sits in memory
+/// (a Pi 2/3 node has 1 GB; found by the memory measurement in the deviced spike).
+pub type Source = Box<dyn Iterator<Item = String> + Send>;
+
 pub struct Streamer {
-    /// The program plus the `M400` sentinel.
-    program: Vec<String>,
-    /// Number of lines of the user's program (without the sentinel).
+    /// Raw program lines (comments and blanks are dropped while pulling).
+    source: Source,
+    /// Number of command lines of the user's program (without the sentinel).
     user_lines: usize,
+    /// Program lines (including the sentinel) handed out so far.
     next_program: usize,
     /// A resend request already handled for this line number (Error and Resend both carry it).
     pending_resend: Option<u32>,
@@ -120,16 +124,22 @@ impl Streamer {
     /// `window` is the number of unacknowledged lines allowed: 1 is safe everywhere.
     #[must_use]
     pub fn new(program: &str, window: usize) -> Self {
-        let mut program: Vec<String> = program
+        let lines: Vec<String> = program
             .lines()
             .filter_map(clean)
             .map(str::to_string)
             .collect();
-        let user_lines = program.len();
-        program.push(SENTINEL.to_string());
+        let n = lines.len();
+        Self::from_source(Box::new(lines.into_iter()), n, window)
+    }
+
+    /// A streamer that pulls raw lines from `source` on demand. `command_lines` is the number of
+    /// lines that carry a command (see [`count_commands`]); it drives progress and completion.
+    #[must_use]
+    pub fn from_source(source: Source, command_lines: usize, window: usize) -> Self {
         let mut s = Self {
-            program,
-            user_lines,
+            source,
+            user_lines: command_lines,
             next_program: 0,
             pending_resend: None,
             acknowledged: 0,
@@ -230,12 +240,25 @@ impl Streamer {
         if let Some(cmd) = self.priority.pop_front() {
             return Some(self.send(&cmd, None));
         }
-        if self.state != State::Streaming || self.next_program >= self.program.len() {
+        if self.state != State::Streaming || self.next_program > self.user_lines {
             return None;
         }
         let i = self.next_program;
+        let cmd = if i < self.user_lines {
+            loop {
+                let Some(raw) = self.source.next() else {
+                    // the source ended early (file truncated?): finish with what we have
+                    self.user_lines = i;
+                    break SENTINEL.to_string();
+                };
+                if let Some(c) = clean(&raw) {
+                    break c.to_string();
+                }
+            }
+        } else {
+            SENTINEL.to_string()
+        };
         self.next_program += 1;
-        let cmd = self.program[i].clone();
         Some(self.send(&cmd, Some(i)))
     }
 
@@ -366,7 +389,7 @@ impl Streamer {
                     total: self.user_lines,
                 });
             }
-            if self.acknowledged == self.program.len()
+            if self.acknowledged == self.user_lines + 1
                 && self.resend.is_empty()
                 && self.state == State::Streaming
             {
@@ -414,6 +437,11 @@ impl Streamer {
 
 /// How many sent lines are kept for resend requests.
 const HISTORY: usize = 256;
+
+/// Number of lines that carry a command (what [`Streamer::from_source`] expects).
+pub fn count_commands(lines: impl Iterator<Item = String>) -> usize {
+    lines.filter(|l| clean(l).is_some()).count()
+}
 
 /// Sent after the program; finished means the printer acknowledged it (all moves done).
 const SENTINEL: &str = "M400";
