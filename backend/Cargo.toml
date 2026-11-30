@@ -4,6 +4,8 @@ members = [
     "crates/mesh",
     "crates/slicer",
     "crates/engines/toolpath",
+    "crates/access/printer",
+    "crates/sim",
     "devtools/slice-dev",
 ]
 
@@ -17,6 +19,7 @@ rust-version = "1.88"
 clipper2-rust = "1.3"
 rayon = "1.10"
 thiserror = "2"
+proptest = "1"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

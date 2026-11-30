@@ -1,0 +1,16 @@
+[package]
+name = "lay3r-printer-access"
+description = "PrinterAccess: printer protocols (Marlin serial first), sans-IO state machines and the safety envelope"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[dev-dependencies]
+lay3r-sim = { path = "../../sim" }
+proptest.workspace = true
+
+[lints]
+workspace = true

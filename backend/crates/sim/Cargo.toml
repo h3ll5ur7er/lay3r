@@ -1,0 +1,11 @@
+[package]
+name = "lay3r-sim"
+description = "Printer simulators for tests and the M1 clickable mock: a virtual Marlin printer"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
