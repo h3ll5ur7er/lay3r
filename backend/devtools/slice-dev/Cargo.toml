@@ -1,0 +1,15 @@
+[package]
+name = "lay3r-slice-dev"
+description = "Developer tool: slice an STL with lay3r-slicer and validate the result (not shipped)"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+lay3r-mesh = { path = "../../crates/mesh" }
+lay3r-slicer = { path = "../../crates/slicer" }
+lay3r-toolpath = { path = "../../crates/engines/toolpath" }
+
+[lints]
+workspace = true

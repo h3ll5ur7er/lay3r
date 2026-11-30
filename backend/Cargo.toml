@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/mesh",
+    "crates/slicer",
+    "crates/engines/toolpath",
+    "devtools/slice-dev",
+]
+
+[workspace.package]
+edition = "2024"
+license = "AGPL-3.0-or-later"
+version = "0.1.0"
+rust-version = "1.88"
+
+[workspace.dependencies]
+clipper2-rust = "1.3"
+rayon = "1.10"
+thiserror = "2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "warn"
+pedantic = { level = "warn", priority = -1 }
+cast_possible_truncation = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+cast_possible_wrap = "allow"
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+similar_names = "allow"
+many_single_char_names = "allow"
+doc_markdown = "allow"
+too_many_lines = "allow"
+needless_range_loop = "allow"
+
+[profile.release]
+debug = 1

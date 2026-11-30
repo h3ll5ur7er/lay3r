@@ -1,0 +1,12 @@
+[package]
+name = "lay3r-toolpath"
+description = "ToolpathEngine: G-code analysis, estimates and the safety validator"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

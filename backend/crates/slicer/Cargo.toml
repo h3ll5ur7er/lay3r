@@ -1,0 +1,15 @@
+[package]
+name = "lay3r-slicer"
+description = "lay3r's native FDM slicing core (ADR-010)"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+lay3r-mesh = { path = "../mesh" }
+clipper2-rust.workspace = true
+rayon.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

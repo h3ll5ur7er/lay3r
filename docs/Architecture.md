@@ -24,7 +24,8 @@ How lay3r is built, and why. The architecture follows **iDesign** (decomposition
 6. [[Architecture/Call-chains]]: 12 call chains, and the gaps they found.
 7. [[Architecture/STRIDE]]: threats per hop.
 8. [[Architecture/Decisions]]: the ADRs.
-9. [[Architecture/Iterations]]: v0 → v5.
+9. [[Architecture/Iterations]]: v0 → v6.
+10. [[Architecture/Spikes]]: what the M0 spikes proved.
 
 ## Key decisions in one line each
 

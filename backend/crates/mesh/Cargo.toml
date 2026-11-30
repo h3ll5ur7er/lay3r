@@ -1,0 +1,12 @@
+[package]
+name = "lay3r-mesh"
+description = "Mesh import (STL, later 3MF/OBJ) with hard limits, shared by MeshEngine and the slicer"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true
