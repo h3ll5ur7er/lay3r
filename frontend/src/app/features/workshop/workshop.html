@@ -1,0 +1,65 @@
+<div class="topbar">
+  <div class="crumbs"><b>Workshop</b><span>·</span>{{ fleet.printers().length }} printers</div>
+  <div class="grow"></div>
+  <div class="search" role="search"><l3-icon name="search" size="s" /><span class="grow">Search models, jobs, printers…</span><span class="kbd">⌘K</span></div>
+  <button class="btn primary"><l3-icon name="plus" size="s" />New print</button>
+</div>
+
+<section class="hello">
+  <div>
+    <div class="eyebrow">{{ dateLine() }}</div>
+    <h1 class="display">{{ hello() }} <em>{{ headline() }}</em></h1>
+    <div class="sub">
+      <span><span class="dot live"></span>{{ counts().printing }} printing</span>
+      @if (counts().waiting) { <span><span class="dot wait"></span>{{ counts().waiting }} needs you</span> }
+      <span><span class="dot"></span>{{ counts().ready }} ready</span>
+      @if (nextFinish(); as s) { <span class="faint">Next finish in {{ duration(s) }}</span> }
+    </div>
+  </div>
+</section>
+
+<section class="content">
+  <div class="fleet">
+    @for (p of fleet.printers(); track p.id) {
+      <l3-printer-card [p]="p" [now]="now()"
+        (bedClear)="fleet.confirmBedClear(p.id, $event)" (pause)="fleet.pause(p.id)" (resume)="fleet.resume(p.id)" />
+    }
+  </div>
+
+  <aside class="side">
+    <div class="card">
+      <div class="panel-title"><span class="dot wait"></span>Needs you <span class="count">{{ fleet.attention().length }}</span></div>
+      @for (a of fleet.attention(); track a.id) {
+        <div class="attn">
+          <div class="thumb">
+            @if (a.thumbnail) { <l3-thumbnail [model]="a.thumbnail === 'phone-stand' ? 'phone-stand' : a.thumbnail" /> }
+            @else { <l3-icon name="disc-3" size="l" class="wait" /> }
+          </div>
+          <div class="grow">
+            <div class="t">{{ a.title }}</div>
+            <div class="s">{{ a.detail }}</div>
+            @if (a.kind === 'bed-clear') {
+              <div class="acts"><button class="btn sm" (click)="fleet.confirmBedClear(a.printerId, false)">Bed is clear</button></div>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="faint" style="font-size: 13px">Nothing. Enjoy the quiet.</div>
+      }
+    </div>
+
+    <div class="card queue">
+      <div class="panel-title">Up next <span class="count">{{ fleet.queue().length }}</span><span class="more">Queue →</span></div>
+      @for (q of fleet.queue(); track q.id) {
+        <div class="q">
+          <l3-thumbnail class="thumb" [model]="q.thumbnail" />
+          <div class="grow">
+            <div class="t">{{ q.name }}</div>
+            <div class="s">{{ nameOf(q.target) }}@if (q.needsApproval) { · needs approval }</div>
+          </div>
+          <span class="dur">{{ duration(q.durationSeconds) }}</span>
+        </div>
+      }
+    </div>
+  </aside>
+</section>
