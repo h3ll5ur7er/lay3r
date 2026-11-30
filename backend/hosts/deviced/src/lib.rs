@@ -4,5 +4,7 @@
 pub mod client;
 pub mod frame;
 pub mod pairing;
+#[cfg(unix)]
+pub mod serial;
 pub mod server;
 pub mod tls;

@@ -35,6 +35,12 @@ The test also found a fidelity bug in the simulator itself (long commands such a
 - Priority commands (tune, pause sequences) go before the next program line. **The emergency stop jumps every queue** and is sent unnumbered as `M112`. Whether the firmware acts on it immediately depends on `EMERGENCY_PARSER` (checked at the hand-off).
 - **The envelope** refuses temperatures above the limits and blocked commands (`M500`, `M502`, `M997`, …). The owner can only tighten the limits.
 
+## Serial port layer and probe tool
+
+- `hosts/deviced/src/serial.rs`: the TTY is opened with `std::fs` and configured through termios, with no `unsafe`. Raw 8N1, `CLOCAL`, **`HUPCL` cleared** (closing does not drop DTR), and reads that return after 100 ms. A reader thread splits lines.
+- `tests/serial_pty.rs`: **a full job streamed over a real pseudo-terminal** to the virtual Marlin. Every line arrives exactly once, in order.
+- `lay3r-probe serial <port> [--reopen] [--out transcript.jsonl]` answers the hardware questions below and records a transcript for contract tests. It does not heat or move. `lay3r-probe virtual-printer` serves a simulated printer on a pseudo-terminal, so the probe and deviced can be tried without hardware. Against it the probe measures 1 681 round trips/s.
+
 ## Open for the hand-off (real hardware)
 
 | Question | Why it matters |
