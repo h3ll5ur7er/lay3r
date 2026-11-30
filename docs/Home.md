@@ -1,9 +1,9 @@
 # lay3r
 
-**lay3r** is a self-hosted 3D-printing workshop in the browser. It runs on a Raspberry Pi 5 or an old desktop PC in the basement. You upload a model, slice it on the server, and send it to a printer. You can do that from any device on the network, and none of them needs a slicer installed.
+**lay3r** is a self-hosted 3D-printing workshop in the browser. It runs in a Proxmox VM (or on a Raspberry Pi 5), with a small device node next to the printers. You upload a model, slice it on the server, and send it to a printer. You can do that from any device on the network, and none of them needs a slicer installed.
 
 > [!NOTE]
-> Status: **Phase 1, architecture and design**, is complete and waiting for review. No product code exists yet. The next milestone is [[Roadmap|M0, spikes and de-risking]].
+> Status: Phase 1 is reviewed and the owner decided the open questions (2026-11-30). **M0, spikes and de-risking**, is in progress. See [[Roadmap]].
 
 [TOC]
 
@@ -13,8 +13,8 @@
 | --- | --- | --- |
 | Bambu Lab X1 Carbon | LAN (Wi-Fi/Ethernet) | MQTT over TLS on port 8883 and FTPS on port 990, in LAN-only mode with Developer Mode on |
 | Bambu Lab A1 mini | LAN (Wi-Fi) | Same as the X1C. The camera uses a different protocol |
-| Prusa MK3S+ | USB serial, connected to the server | Prusa firmware (a Marlin 1.x derivative) |
-| Creality Ender 5 Pro, heavily modded | USB serial, connected to the server | Marlin 2.x or Klipper. **Open question**, see [[Open decisions]] |
+| Prusa MK3S+ | USB serial, connected to the device node | Stock Prusa firmware (a Marlin 1.x derivative) |
+| Creality Ender 5 Pro (Micro Swiss direct drive, hardened nozzle, bed levelling sensor) | USB serial, connected to the device node | Stock Creality firmware (Marlin) |
 
 ## Where to start
 

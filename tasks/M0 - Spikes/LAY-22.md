@@ -8,6 +8,8 @@ milestone: M0
 area: printers
 depends_on: [LAY-11]
 ---
+Cloud part: the simulator and the streamer. Hardware part: after the hand-off ([[LAY-29]]).
+
 **Time box:** 3 days. **Output:** a finding page under `docs/Architecture/Spikes/`, recorded fixtures, a verdict (works / caveats / no + plan B).
 
 - [ ] Virtual Marlin on a pseudo-terminal (ok, resend, busy, checksum errors, banner on reset)

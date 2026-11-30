@@ -2,7 +2,7 @@
 id: LAY-10
 title: Coding guidelines
 type: docs
-status: review
+status: done
 milestone: P1
 area: docs
 ---

@@ -2,7 +2,7 @@
 id: LAY-7
 title: Call chains for the user stories
 type: architecture
-status: review
+status: done
 milestone: P1
 area: architecture
 ---

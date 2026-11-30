@@ -13,7 +13,7 @@ The volatilities below were found while writing the [[Brainstorming]] and the [[
 | V-01 | **Printer protocol** | both | Bambu MQTT/FTPS, Marlin serial, Prusa quirks (DTR reset), Klipper/Moonraker, PrusaLink, future printers, Bambu firmware changes | PrinterAccess (one adapter per protocol family) |
 | V-02 | **Transport** | both | USB CDC serial, TCP+TLS, MQTT, FTPS, HTTP, WebSocket, local IPC to the device host | Inside each PrinterAccess adapter. Never exposed |
 | V-03 | **Job delivery strategy** | between printers | Upload and start (Bambu, Moonraker), host streaming, SD upload then print, resumable streaming | PrinterAccess (each adapter announces the strategies it can do). PrintManager chooses among them |
-| V-04 | **Slicing engine** | over time | OrcaSlicer CLI → PrusaSlicer CLI → a future native or WASM engine; version upgrades change flags | SlicingEngine (adapter per engine) |
+| V-04 | **Slicing engine** | over time | Our native Rust core (ADR-010) grows feature by feature. Fake engine in M1. WASM in the browser, or a remote worker later | SlicingEngine (adapter per engine, feature capabilities) |
 | V-05 | **Where slicing runs** (added in iteration 2) | over time | On the Pi, on a faster LAN machine (worker), in the Tauri app | SlicingEngine (local process or remote worker adapter) |
 | V-06 | **Profile dialects** | both | Orca JSON with inheritance, PrusaSlicer INI, Bambu Studio presets, our "quick tweaks" | ProfileEngine (resolution and translation), ProfileAccess (storage) |
 | V-07 | **Artifact format** | between printers | `.gcode.3mf` for Bambu, `.gcode` for Marlin, `.bgcode` for new Prusas, thumbnails per firmware | SlicingEngine (packaging step per target) |
@@ -30,7 +30,7 @@ The volatilities below were found while writing the [[Brainstorming]] and the [[
 | V-18 | **Authentication** | both | Local passwords, trusted-LAN kiosk, API keys for slicers, later OIDC (Authelia, Authentik) | Security utility + IdentityAccess |
 | V-19 | **Client form factor** | both | Desktop browser, phone PWA, basement kiosk tablet, Tauri desktop | Clients (one Angular app with responsive shells). The API does not care |
 | V-20 | **Print workflow** | over time | Direct print → queue → approval for guests → automatic start with a camera bed check | PrintManager (workflow); its activities live in engines |
-| V-21 | **Deployment topology** | between users | Pi 5, x86 desktop, Docker, Tauri embedded, device host on another machine | Hosting. Every service contract is message-shaped and can be remoted |
+| V-21 | **Deployment topology** | between users | Proxmox VM + Pi device node (ADR-011), all-in-one Pi 5, x86 desktop, Docker, Tauri embedded | Hosting. Every service contract is message-shaped and can be remoted |
 
 ## Not volatilities (deliberately)
 

@@ -2,7 +2,7 @@
 id: LAY-4
 title: Find volatilities and design the iDesign service architecture
 type: architecture
-status: review
+status: done
 milestone: P1
 area: architecture
 ---

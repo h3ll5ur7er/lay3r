@@ -2,7 +2,7 @@
 id: LAY-2
 title: Brainstorm features
 type: docs
-status: review
+status: done
 milestone: P1
 area: docs
 ---

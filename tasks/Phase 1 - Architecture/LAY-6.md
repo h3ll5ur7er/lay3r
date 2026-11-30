@@ -2,7 +2,7 @@
 id: LAY-6
 title: Cynefin classification per service
 type: architecture
-status: review
+status: done
 milestone: P1
 area: architecture
 ---

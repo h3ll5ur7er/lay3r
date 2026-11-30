@@ -2,7 +2,7 @@
 id: LAY-3
 title: Write user stories for all major use cases
 type: story
-status: review
+status: done
 milestone: P1
 area: docs
 ---

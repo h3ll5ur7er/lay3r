@@ -110,7 +110,7 @@ Managers talk to each other **only through the EventBus** (queued, fire and forg
 
 | Engine | Activity | Adapters / strategies |
 | --- | --- | --- |
-| **SlicingEngine** | Plate + resolved profile → **artifact** (G-code or sliced 3MF) + estimates + fingerprint. Owns timeouts and resource limits of the slicer process | `OrcaCli` (default, ADR-003), `PrusaCli`, `RemoteWorker` (M3), `Fake` (M1) |
+| **SlicingEngine** | Plate + resolved profile → **artifact** (G-code or sliced 3MF) + estimates + fingerprint. Declares its **feature capabilities** (supports, ironing, …), and the UI only offers those | `Native` (the in-process Rust core `lay3r-slicer`, ADR-010), `Fake` (M1), `RemoteWorker` (M3). OrcaSlicer CLI only as a test oracle in CI |
 | **ProfileEngine** | Resolves a printer-agnostic **PrintIntent** (quality, strength, supports, brim) with the vendor and user profiles of *one* printer into the engine's native settings. Validates values. Translates foreign dialects on import | `OrcaDialect`, `PrusaIniDialect`, `BambuDialect` |
 | **CompatibilityEngine** | "Can this plate/artifact/filament go to this printer?" Bed bounds, nozzle, flavour, material, AMS mapping. It answers with **reasons**, not booleans | Rule set, versioned |
 | **SchedulingEngine** | Picks the next job for a printer, or a printer for a job. **Ranks candidate printers** for the Start sheet (time until free + re-slice + print) and forecasts when the queue runs dry | `Fifo`, `NextCompatible`, `TimeWindow` (M3) |
@@ -193,7 +193,7 @@ pub trait PrinterAccess: Send + Sync {
         -> Result<CommandReply, AccessError>;
 }
 
-/// SlicingEngine — the slicer is a guest; this is its only door.
+/// SlicingEngine — implemented in-process by lay3r-slicer (ADR-010); the trait keeps engines swappable.
 #[async_trait]
 pub trait SlicingEngine: Send + Sync {
     async fn slice(&self, request: SliceRequest, progress: ProgressSink, cancel: CancelToken)
@@ -203,24 +203,27 @@ pub trait SlicingEngine: Send + Sync {
 
 ## Deployment
 
+**Topology A (recommended, ADR-011):** the app in a Proxmox VM, and the device node on a small Pi next to the printers.
+
 ```mermaid
 flowchart LR
-  subgraph Pi["Raspberry Pi 5 / old desktop (systemd)"]
-    APP["lay3r (app process)<br/>Edge · Managers · Engines · Access"]
-    DEVD["lay3r-deviced<br/>PrinterAccess sessions<br/>(small, rarely updated)"]
-    SLICER["orca-slicer CLI<br/>(child process, sandboxed)"]
-    APP <-- "Unix socket, versioned protocol" --> DEVD
-    APP -- spawn --> SLICER
+  subgraph VM["Proxmox VM (x86_64)"]
+    APP["lay3r (app)<br/>Edge · Managers · Engines (incl. lay3r-slicer) · Access"]
   end
-  USB1[[Prusa MK3S+]] --- DEVD
-  USB2[[Ender 5 Pro]] --- DEVD
-  DEVD -- "MQTT/TLS · FTPS" --- X1C[[X1C]] & A1[[A1 mini]]
+  subgraph NODE["Pi 3 next to the printers (aarch64)"]
+    DEVD["lay3r-deviced<br/>printer sessions · artifact cache · journal<br/>(small, rarely updated)"]
+  end
+  APP <-- "mutual TLS (pinned at pairing), versioned protocol" --> DEVD
+  USB1[[Prusa MK3S+]] -- USB --- DEVD
+  USB2[[Ender 5 Pro]] -- USB --- DEVD
+  DEVD -- "MQTT/TLS · FTPS (LAN)" --- X1C[[X1C]] & A1[[A1 mini]]
   PHONE([Phone PWA]) & LAPTOP([Laptop browser]) -- "HTTPS (LAN or VPN)" --> APP
 ```
 
-- **Two processes** (ADR-004): `lay3r-deviced` holds every printer session and the G-code streams. It has a small, stable code base and is updated rarely. The app process can be restarted, updated or crash **without killing a host-streamed print**.
-- The slicer is a **child process** with a timeout, a memory limit, no network, its own temporary directory and a low CPU priority (ADR-003).
-- One binary per process, built for `aarch64` and `x86_64`. Docker is optional (serial passthrough is the hard part).
+- **Two processes** (ADR-004), **possibly on two machines** (ADR-011). `lay3r-deviced` holds every printer session and the G-code streams. It has a small, stable code base and is updated rarely. The app can be restarted, updated or crash, and the VM can reboot, **without killing a host-streamed print**: the node streams from its local artifact cache.
+- **Topology B:** both processes on the Pi 5, over a local socket with the same protocol. **Topology C:** one PC, or the Tauri app with deviced embedded.
+- **Slicing is in-process** in the app (`lay3r-slicer`, ADR-010), parallel per layer with `rayon`, at low priority. There is no external slicer binary.
+- Binaries for `x86_64`, `aarch64` (Pi 3/4/5) and `armv7` (Pi 2, deviced only). Docker is optional for the app. The node runs natively (USB).
 
 ## Data ownership
 

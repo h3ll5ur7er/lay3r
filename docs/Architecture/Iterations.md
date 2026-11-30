@@ -96,6 +96,20 @@ A fresh reviewer, with none of the authoring context, checked every document aga
 - **Residuality hygiene:** test stressors (T-) were removed as design drivers, so Ri stays unbiased.
 - **Technical corrections:** `M112` is immediate only with Marlin's `EMERGENCY_PARSER` (now an onboarding check, measured at the printer). VAPID is not a spoofing defence towards the user. On Linux, DTR rises on every open, so the defence is "open once, never reopen while printing".
 
-## v6: planned, after M0
+## v6: the owner's decisions (lens: residuality round 2), current
 
-Re-run the residuality analysis with what the spikes teach: real Bambu firmware behaviour, real slicer timings on the Pi, and the real serial quirks of both printers. Promote the test set to the design set and write a new test set.
+The owner answered D-1 to D-8 ([[Open decisions]]):
+
+| Change | Decision | ADR |
+| --- | --- | --- |
+| **Our own Rust slicing core** `lay3r-slicer` replaces the external OrcaSlicer CLI. Orca becomes a test oracle. The slicer declares its feature capabilities. A G-code validator checks every artifact | D-2 | ADR-010 (supersedes ADR-003) |
+| **deviced as a device node** on a Pi next to the printers, with the app in a Proxmox VM. Mutual TLS pinned at pairing, a local artifact cache, a buffered journal | D-5 | ADR-011 |
+| **AGPL-3.0-or-later** | D-8 | ADR-012 |
+| **The Bambu protocol from open re-implementations**, LAN first and cloud optional, with no extracted keys | D-3 | ADR-013 |
+| Both serial printers run stock Marlin-family firmware: one adapter, no Moonraker. Works without `EMERGENCY_PARSER` and `ADVANCED_OK` | D-1 | – |
+
+Residuality round 2 (S-49 to S-58) added the internal three-layer structure of deviced (node link, sessions, protocol adapters), one shared mesh-import module, and engine-feature-driven UI ([[Architecture/Residuality-analysis]]). STRIDE H-07 changed from "hostile child process" to "hostile input to our own parser", and H-08 became a network hop with mutual TLS.
+
+## v7: planned, after M0
+
+Re-run the residuality analysis with what the spikes teach: real slicer timings, real serial quirks, real Bambu firmware behaviour. Promote the test set to the design set and write a new test set.

@@ -42,7 +42,7 @@ What we know about talking to each printer, and what still has to be verified. T
 | **Klipper** | Then we do not talk G-code over serial at all. We talk HTTP and WebSocket JSON-RPC to **Moonraker**: upload `/server/files/upload`, start `printer.print.start`, subscribe to `printer.objects.subscribe`. Klipper runs on its own host (often a Pi), and lay3r becomes a client of it |
 
 > [!IMPORTANT]
-> Which firmware the Ender runs is an open question for the owner. See [[Open decisions]]. Both variants fit the architecture: they are two adapters of the same PrinterAccess contract.
+> **Decided (D-1):** the Ender runs **stock Creality firmware** (Marlin), with a Micro Swiss direct drive, a hardened steel nozzle and a bed levelling sensor. It shares the Marlin serial adapter with the Prusa. Assume stock Creality builds have **no `EMERGENCY_PARSER`, no `ADVANCED_OK` and maybe no `M155`**: the adapter must work with plain ping-pong and `M105` polling. Depending on the board (1.1.x ATmega with CH340, or 4.2.x STM32), the DTR reset applies too. To check with `M115` at hand-off.
 
 ## Cross-cutting rules that follow
 

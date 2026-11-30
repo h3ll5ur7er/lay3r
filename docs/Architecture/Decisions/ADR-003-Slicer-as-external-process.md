@@ -1,6 +1,6 @@
 # ADR-003 Slicer as an external process (OrcaSlicer CLI by default)
 
-- **Status:** proposed. Needs spike [[LAY-21]] and the owner's confirmation ([[Open decisions]] D-2).
+- **Status:** superseded by [ADR-010](ADR-010-Native-Rust-slicing-core.md) (owner decision D-2, 2026-11-30). OrcaSlicer is kept only as a reference and a test oracle.
 - **Context:** Writing a slicer is years of work (a Non-goal in [[Vision]]). Mature slicers are AGPL-3.0 C++ code bases. We need profiles for the X1C, the A1 mini, the MK3S+ and the Ender 5 Pro, and output the Bambu printers accept (sliced 3MF).
 - **Options:**
   1. **OrcaSlicer CLI**: vendor profiles for all four printers, writes Bambu-compatible sliced 3MF, community-maintained. ARM64 Linux availability to verify.

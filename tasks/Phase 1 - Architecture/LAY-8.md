@@ -2,7 +2,7 @@
 id: LAY-8
 title: STRIDE analysis per hop
 type: architecture
-status: review
+status: done
 milestone: P1
 area: architecture
 ---

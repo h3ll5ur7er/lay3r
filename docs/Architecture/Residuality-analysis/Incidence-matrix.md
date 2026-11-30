@@ -10,10 +10,10 @@
 | Metric | Value |
 | --- | --- |
 | Components (N) | 29 (27 hit by at least one stressor) |
-| Design stressors (S) | 48 |
-| Matrix density | 0.076 (106 of 1392 cells) |
+| Design stressors (S) | 58 |
+| Matrix density | 0.076 (128 of 1682 cells) |
 | Mean blast radius (components per stressor) | 2.21 |
-| Stressors confined to one component | 11 of 48 |
+| Stressors confined to one component | 12 of 58 |
 | Residual index Ri v0 → v1 (test set) | **+0.38** (X=3, Y=11, S=21) |
 | Residual index Ri v0 → v5 (test set) | **+0.76** (X=3, Y=19, S=21) |
 | Residual index Ri v1 → v5 (test set) | **+0.38** (X=11, Y=19, S=21) |
@@ -32,8 +32,8 @@
 | S-08 The Pi's SD card dies |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | 2 |
 | S-09 Disk fills up with G-code and timelapses |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  | ● |  | 4 |
 | S-10 Slicer crashes or hangs on a bad mesh |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | 2 |
-| S-11 Slicer upgrade changes CLI flags or profile keys |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |
-| S-12 Slicer has no ARM64 build |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |
+| S-11 Slicing core change alters output (regression), or imported profile keys change |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |
+| S-12 The slicer does not run on the target machine (ARM, weak CPU) |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |
 | S-13 Slicing is slow or runs out of memory on the Pi; several requests at once | ● |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | 3 |
 | S-14 500 MB upload over flaky Wi-Fi |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 2 |
 | S-15 Malicious 3MF (zip bomb, path traversal) |  |  |  |  |  |  | ● |  |  |  |  | ● |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 3 |
@@ -61,7 +61,7 @@
 | S-37 Camera streams saturate the Pi |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | 2 |
 | S-38 AI false positive |  |  |  |  |  | ● |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |
 | S-39 Home Assistant integration wanted |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |
-| S-40 AGPL slicer code linked into lay3r |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |
+| S-40 Code ported from AGPL libslic3r and GPL protocol re-implementations |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |
 | S-41 Owner takes a year off; dependencies rot | ● | ● |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |
 | S-42 A child starts random prints |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  |  | 3 |
 | S-43 Energy price spikes; print at night |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |
@@ -70,7 +70,17 @@
 | S-46 Multi-colour print with AMS mapping | ● |  |  | ● |  |  |  |  | ● |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 |
 | S-47 We deploy a broken build |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  | 2 |
 | S-48 A macro contains dangerous G-code |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  | ● |  |  |  | 2 |
-| **Σ** | **9** | **7** | **7** | **9** | **4** | **2** | **7** | **1** | **3** | **1** | **1** | **2** | **1** | **20** | **3** | **4** | **4** | **1** | **2** | **3** | **1** | **1** | **1** | **5** | **2** | **4** | **1** | |
+| S-49 The Proxmox host reboots for updates mid-print |  |  | ● |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |
+| S-50 Network partition between the VM and the device node |  |  | ● | ● |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |
+| S-51 The node's SD card dies |  |  |  |  | ● |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |
+| S-52 A Pi 2/3 is too weak for TLS sessions plus two serial streams |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |
+| S-53 A rogue device impersonates the node or the app on the LAN |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  | ● |  |  |  | 2 |
+| S-54 Our own slicer emits dangerous G-code (out of bounds, travel through the part) |  |  |  |  |  |  | ● |  |  |  | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |
+| S-55 Our slicer's quality lags OrcaSlicer for some models (overhangs, thin walls) | ● |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |
+| S-56 A hostile mesh panics the in-process slicer |  |  |  |  |  |  | ● |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | 3 |
+| S-57 Bambu blocks the cloud transport used by the open re-implementations |  |  |  | ● |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |
+| S-58 Clock skew between the VM and the node |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | ● | 2 |
+| **Σ** | **10** | **7** | **9** | **11** | **5** | **2** | **10** | **1** | **3** | **1** | **2** | **3** | **1** | **28** | **3** | **4** | **4** | **1** | **2** | **3** | **1** | **1** | **1** | **6** | **2** | **5** | **2** | |
 
 ## Component sensitivity
 
@@ -78,28 +88,28 @@ How many design stressors reach each component. A high value means the component
 
 | Component | Stressors | Share | |
 | --- | --- | --- | --- |
-| PrinterAccess (PA) | 20 | 42% | ████████████████████ |
-| FleetManager (FM) | 9 | 19% | █████████ |
-| Web client (Web) | 9 | 19% | █████████ |
-| PrintManager (PM) | 7 | 15% | ███████ |
-| SlicingEngine (SE) | 7 | 15% | ███████ |
-| Edge host (Edge) | 7 | 15% | ███████ |
-| Security & Vault (Sec) | 5 | 10% | █████ |
-| JobAccess (JA) | 4 | 8% | ████ |
-| SystemManager (SM) | 4 | 8% | ████ |
-| LibraryAccess (LA) | 4 | 8% | ████ |
-| WorkQueue (WQ) | 4 | 8% | ████ |
-| FleetAccess (FA) | 3 | 6% | ███ |
-| ArchiveAccess (ARA) | 3 | 6% | ███ |
-| CompatibilityEngine (CE) | 3 | 6% | ███ |
-| MeshEngine (ME) | 2 | 4% | ██ |
-| EventBus (Bus) | 2 | 4% | ██ |
-| NotificationAccess (NA) | 2 | 4% | ██ |
-| WatchManager (WM) | 2 | 4% | ██ |
+| PrinterAccess (PA) | 28 | 48% | ████████████████████████████ |
+| FleetManager (FM) | 11 | 19% | ███████████ |
+| Web client (Web) | 10 | 17% | ██████████ |
+| SlicingEngine (SE) | 10 | 17% | ██████████ |
+| PrintManager (PM) | 9 | 16% | █████████ |
+| Edge host (Edge) | 7 | 12% | ███████ |
+| Security & Vault (Sec) | 6 | 10% | ██████ |
+| SystemManager (SM) | 5 | 9% | █████ |
+| WorkQueue (WQ) | 5 | 9% | █████ |
+| JobAccess (JA) | 4 | 7% | ████ |
+| LibraryAccess (LA) | 4 | 7% | ████ |
+| FleetAccess (FA) | 3 | 5% | ███ |
+| ArchiveAccess (ARA) | 3 | 5% | ███ |
+| MeshEngine (ME) | 3 | 5% | ███ |
+| CompatibilityEngine (CE) | 3 | 5% | ███ |
+| EventBus (Bus) | 2 | 3% | ██ |
+| NotificationAccess (NA) | 2 | 3% | ██ |
+| Clock (Clk) | 2 | 3% | ██ |
+| ToolpathEngine (TE) | 2 | 3% | ██ |
+| WatchManager (WM) | 2 | 3% | ██ |
 | ProfileEngine (PE) | 1 | 2% | █ |
 | PowerAccess (POA) | 1 | 2% | █ |
-| Clock (Clk) | 1 | 2% | █ |
-| ToolpathEngine (TE) | 1 | 2% | █ |
 | InventoryAccess (INA) | 1 | 2% | █ |
 | CameraAccess (CA) | 1 | 2% | █ |
 | VisionEngine (VE) | 1 | 2% | █ |
@@ -112,24 +122,27 @@ Components that the same stressors reach together. A pair with no direct call de
 
 | Pair | Shared stressors | Direct dependency? |
 | --- | --- | --- |
-| FM – PA | 7 | yes |
-| PA – PM | 4 | yes |
+| FM – PA | 9 | yes |
+| PA – PM | 6 | yes |
 | CE – PA | 3 | **no: hidden** |
 | Edge – Web | 3 | yes |
+| FM – PM | 3 | **no: hidden** |
 | FM – Web | 3 | **no: hidden** |
+| ME – SE | 3 | **no: hidden** |
 | PA – Web | 3 | **no: hidden** |
+| SE – WQ | 3 | **no: hidden** |
 | ARA – FA | 2 | **no: hidden** |
 | CE – FM | 2 | yes |
+| Clk – PA | 2 | yes |
 | Edge – Sec | 2 | yes |
 | FM – NA | 2 | **no: hidden** |
-| FM – PM | 2 | **no: hidden** |
 | JA – PA | 2 | **no: hidden** |
 | JA – PM | 2 | yes |
 | JA – SM | 2 | yes |
 | LA – ME | 2 | yes |
 | LA – SE | 2 | yes |
-| ME – SE | 2 | **no: hidden** |
-| SE – WQ | 2 | **no: hidden** |
+| PA – Sec | 2 | yes |
+| SE – Web | 2 | **no: hidden** |
 
 ## Test set
 

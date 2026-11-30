@@ -28,7 +28,7 @@ One place in the house for everything about printing:
 
 ## Non-goals (for now)
 
-- Writing a new slicing engine. We wrap proven ones (see [[Architecture/Decisions/ADR-003-Slicer-as-external-process]]).
+- Matching every feature of OrcaSlicer or PrusaSlicer. Our own slicing core ([[Architecture/Decisions/ADR-010-Native-Rust-slicing-core]]) covers the household 80 % first and grows from there.
 - A cloud service or multi-tenant SaaS.
 - Resin printers, lasers and CNC. The architecture must not rule them out, see [[Architecture/Residuality-analysis]].
 - Replacing printer firmware safety. Thermal runaway protection stays in the firmware.

@@ -80,29 +80,28 @@ Engines are pure activities. The main threats are **tampering through inputs** a
 | D | Disk full (S-09). Corruption after a power loss (S-07) | Quotas and a free-space preflight. SQLite WAL with `synchronous=NORMAL`, integrity check at boot | Medium | ✅ |
 | E | Other local users read the files | Data directory 0700, owned by the `lay3r` user. deviced gets read-only access to artifacts only (G-4) | Medium | 📋 |
 
-## H-07 SlicingEngine → slicer child process (TB-5)
+## H-07 SlicingEngine ← untrusted model files (in-process, formerly TB-5)
 
-The slicer is a large C++ program that parses **untrusted 3MF/STL**. We treat it as hostile.
-
-| | Threat | Mitigation | Risk | Status |
-| --- | --- | --- | --- | --- |
-| S | A different binary in place of the slicer | An absolute path to a pinned binary. Checksum verified at start-up | Low | 📋 |
-| T | **Argument injection** through model names or settings. Settings that inject custom G-code | No shell: an argument vector only. User strings never become flags. The profile goes to a generated file. **Start and end G-code come only from owner-approved printer profiles** (custom G-code fields from imported profiles need owner approval) | **High** | ✅ 📋 |
-| R | – | – | – | – |
-| I | The slicer reads files outside its job | It runs in a fresh temp directory, as the `lay3r-slicer` user, with no network (systemd-run sandbox: `PrivateNetwork`, `ProtectHome`, `ReadOnlyPaths`) | Medium | 🧪 |
-| D | Hangs, memory explosion, fork bombs (S-10, S-13) | Timeout, memory cgroup limit, `nice 19`, one slice at a time, kill on cancel | Medium | ✅ |
-| E | An exploit in the slicer's 3MF parser gives code execution | Unprivileged user plus sandbox. It cannot reach the serial ports or the vault | Medium | 🧪 |
-
-## H-08 App process ⇄ lay3r-deviced (Unix socket, TB-2)
-
-The **most safety-critical hop**: everything that reaches a heater passes here.
+With [ADR-010](Decisions/ADR-010-Native-Rust-slicing-core.md) the slicer is our own Rust code, running in the app process. The external process boundary is gone. The threat moves to **parsing untrusted STL/3MF/OBJ** and to **generating safe G-code**.
 
 | | Threat | Mitigation | Risk | Status |
 | --- | --- | --- | --- | --- |
-| S | Another local process connects to deviced and sends commands | The socket lives in `/run/lay3r/`, mode 0660, group `lay3r`. deviced checks the peer credentials (`SO_PEERCRED`) | High | ✅ |
+| T | **Settings that inject custom G-code.** Model metadata that sets start G-code | **Start and end G-code come only from owner-approved printer profiles.** Custom G-code fields from imported profiles or 3MF metadata need owner approval and are never taken silently | **High** | ✅ 📋 |
+| T | **The slicer emits dangerous G-code** (moves outside the volume, travel through the part, absurd extrusion) | A G-code validator in ToolpathEngine checks every artifact before delivery (ADR-010). Differential tests against OrcaSlicer. The envelope in deviced remains the last gate | **High** | ✅ 🧪 |
+| I | Path tricks in 3MF archives | Names from archives never become paths (content-addressed blobs, ADR-008) | Medium | ✅ |
+| D | Pathological meshes (millions of triangles, zip bombs, degenerate geometry) exhaust CPU or RAM, or panic | Limits on size, triangles and compression ratio before parsing. Slicing runs in the WorkQueue with a time budget and cooperative cancellation. **Fuzzing** of the STL/3MF parsers and the layer pipeline (`cargo fuzz`). No `unwrap` on input-derived data | Medium | 📋 🧪 |
+| E | A memory-safety bug in a parser gives code execution | Safe Rust only (`#![forbid(unsafe_code)]` in `lay3r-slicer` and its parsers). Dependencies vetted with `cargo deny` | Low | 📋 |
+
+## H-08 App ⇄ lay3r-deviced (mutual TLS over the LAN, or a local socket, TB-2)
+
+The **most safety-critical hop**: everything that reaches a heater passes here. Since [ADR-011](Decisions/ADR-011-Device-node-on-the-network.md) it can cross the network (Proxmox VM → Pi node).
+
+| | Threat | Mitigation | Risk | Status |
+| --- | --- | --- | --- | --- |
+| S | Another device on the LAN (or another local process) connects to deviced and sends commands. A rogue "app" or a rogue "node" | **Mutual TLS** with certificates pinned at pairing: the owner enters a one-time code shown by `lay3r-deviced pair`. No pairing, no connection. Local topology: a socket in `/run/lay3r/`, mode 0660, plus `SO_PEERCRED`. deviced listens on no other port | High | ✅ 🧪 |
 | T | Commands or artifacts modified on the way. A stale command replayed after a restart | Messages carry a `JobId`, a reservation token and a monotonic sequence. deviced rejects starts without a valid token and **verifies the artifact hash** before streaming | High | ✅ |
 | R | deviced acted, but the app has no record | deviced keeps its own small append-only journal (commands, starts, aborts, resets) and the app reconciles from it | Medium | ✅ |
-| I | – | Local only | Low | – |
+| I | Telemetry, file names and camera frames readable on the LAN | Encrypted by mutual TLS | Low | ✅ |
 | D | The app floods deviced. A protocol version mismatch after an update | A bounded command queue per printer. A versioned protocol with a handshake: on mismatch deviced stays in monitor mode, and running streams continue | Medium | ✅ |
 | E | The app (larger attack surface) is compromised and uses deviced to overheat a printer | **The safety envelope is enforced in deviced** (max temperatures, forbidden commands, no motion while printing) whatever the app says. Two tiers: **hard limits** live in a root-owned deviced config and cannot be changed through the app. The owner can only **tighten** limits in the UI (atomic reload, audited, MB-9) | **High** | ✅ 🧪 |
 
@@ -194,4 +193,5 @@ Analysed when M3 starts. Known items:
 | 3 | DTR reset kills a print | H-12 | DTR off 🧪 | [[LAY-22]] |
 | 4 | Remote start onto an occupied bed | H-01, H-03 | Human gate ✅ | [[LAY-32]], [[LAY-35]] |
 | 5 | Rogue printer endpoint on the LAN | H-09, H-10 | TOFU pinning 🧪 | [[LAY-20]] |
-| 6 | Slicer parser exploit | H-07 | Sandbox 🧪 | [[LAY-21]] |
+| 6 | Our slicer emits unsafe G-code, or its parsers fail on hostile files | H-07 | G-code validator, differential tests, fuzzing 🧪 | [[LAY-27]] |
+| 7 | Rogue node or rogue app on the LAN | H-08 | Mutual TLS pinned at pairing 🧪 | [[LAY-24]] |

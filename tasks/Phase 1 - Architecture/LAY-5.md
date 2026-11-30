@@ -2,7 +2,7 @@
 id: LAY-5
 title: Residuality analysis of the architecture
 type: architecture
-status: review
+status: done
 milestone: P1
 area: architecture
 ---

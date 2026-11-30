@@ -8,8 +8,8 @@ How lay3r is built, and why. The architecture follows **iDesign** (decomposition
 
 - **Clients:** the Angular PWA (desktop, phone, kiosk), a Tauri shell, an OctoPrint-compatible upload API for desktop slicers.
 - **Managers (workflows):** PrintManager, FleetManager, LibraryManager, SystemManager, and WatchManager in M3.
-- **Engines (activities):** Slicing (OrcaSlicer CLI as a sandboxed guest), Profile, Compatibility, Scheduling, Toolpath, Mesh, and Vision in M3.
-- **Access (resources):** Printer (in its own process, `lay3r-deviced`), Fleet, Job, Library, Profile, Identity, Notification, Archive, and later Inventory, Camera and Power.
+- **Engines (activities):** Slicing (our own Rust core `lay3r-slicer`), Profile, Compatibility, Scheduling, Toolpath, Mesh, and Vision in M3.
+- **Access (resources):** Printer (in its own process, `lay3r-deviced`, possibly on a Pi next to the printers), Fleet, Job, Library, Profile, Identity, Notification, Archive, and later Inventory, Camera and Power.
 - **Utilities:** Security & Vault, EventBus, WorkQueue, Audit, Diagnostics, Clock, Configuration.
 
 ## Reading order
@@ -31,7 +31,8 @@ How lay3r is built, and why. The architecture follows **iDesign** (decomposition
 | | |
 | --- | --- |
 | Decompose by volatility, and enforce call rules with crate dependencies | ADR-002 |
-| Do not write a slicer: OrcaSlicer CLI as a sandboxed external process | ADR-003 (proposed) |
+| Our own in-process Rust slicing core, with OrcaSlicer as the test oracle | ADR-010 |
+| deviced can run as a device node on another machine (Proxmox VM + Pi) | ADR-011 |
 | Printer sessions in a separate, small, stable process | ADR-004 |
 | Every artifact carries a fingerprint, checked twice | ADR-006 |
 | A human confirms the bed is clear before every start | ADR-007 |

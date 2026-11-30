@@ -2,7 +2,7 @@
 id: LAY-12
 title: Iteration log and ADRs
 type: docs
-status: review
+status: done
 milestone: P1
 area: architecture
 ---

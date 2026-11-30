@@ -100,16 +100,16 @@ design:
     residue: Timeouts, kill on cancel, error mapping; MeshEngine validates first
     affects: [SE, WQ]
   - id: S-11
-    name: Slicer upgrade changes CLI flags or profile keys
+    name: Slicing core change alters output (regression), or imported profile keys change
     category: dependency
-    attractor: Slicing fails or silently ignores settings
-    residue: Pinned engine version per adapter; golden-slice regression tests; dialect versioning
+    attractor: Prints silently get worse
+    residue: Golden-slice regression tests; differential tests against OrcaSlicer as an oracle; dialect versioning
     affects: [SE, PE]
   - id: S-12
-    name: Slicer has no ARM64 build
+    name: The slicer does not run on the target machine (ARM, weak CPU)
     category: dependency
     attractor: No slicing on the Pi at all
-    residue: RemoteWorker adapter (slice on another LAN machine); PrusaSlicer fallback; build from source
+    residue: Native Rust core builds for every target (ADR-010); RemoteWorker adapter; slicing in the VM (ADR-011)
     affects: [SE]
   - id: S-13
     name: Slicing is slow or runs out of memory on the Pi; several requests at once
@@ -274,10 +274,10 @@ design:
     residue: HA bridge is just another client of the Edge and the bus
     affects: [Edge]
   - id: S-40
-    name: AGPL slicer code linked into lay3r
+    name: Code ported from AGPL libslic3r and GPL protocol re-implementations
     category: legal
-    attractor: Licence obligations for the whole product
-    residue: Process boundary; no linking (ADR-003)
+    attractor: Licence obligations unclear
+    residue: lay3r itself is AGPL-3.0-or-later; attribution in NOTICE.md (ADR-012)
     affects: [SE]
   - id: S-41
     name: Owner takes a year off; dependencies rot
@@ -327,6 +327,67 @@ design:
     attractor: EEPROM wiped, heater overdriven
     residue: Safety envelope enforced in PrinterAccess; owner role for raw commands
     affects: [PA, Sec]
+  # ---- round 2 (iteration 6): owner decisions D-2, D-3, D-5 ----
+  - id: S-49
+    name: The Proxmox host reboots for updates mid-print
+    category: operations
+    attractor: The app is gone for minutes; a host-streamed print starves
+    residue: The node streams from its local artifact cache; telemetry and journal buffered and replayed by sequence number (ADR-011)
+    affects: [PA, PM]
+  - id: S-50
+    name: Network partition between the VM and the device node
+    category: network
+    attractor: Jobs look failed; commands get lost or are replayed twice
+    residue: Same as S-49, plus idempotent commands (JobId + sequence) and Running(unobserved) reconciliation
+    affects: [PA, FM, PM]
+  - id: S-51
+    name: The node's SD card dies
+    category: hardware
+    attractor: The node is gone, and the running print with it
+    residue: The node holds no durable state beyond the cache and journal; reflash an image and re-pair; the app reconciles
+    affects: [PA, SM]
+  - id: S-52
+    name: A Pi 2/3 is too weak for TLS sessions plus two serial streams
+    category: capacity
+    attractor: Stutter blobs on prints; out-of-memory kills
+    residue: Memory budget < 50 MB RSS; serial streaming on dedicated threads at high priority; measured in a spike
+    affects: [PA]
+  - id: S-53
+    name: A rogue device impersonates the node or the app on the LAN
+    category: security
+    attractor: Arbitrary G-code reaches printers
+    residue: Mutual TLS with certificates pinned at pairing (one-time code)
+    affects: [PA, Sec]
+  - id: S-54
+    name: Our own slicer emits dangerous G-code (out of bounds, travel through the part)
+    category: safety
+    attractor: Crashes into prints or the frame
+    residue: G-code validator before every delivery; differential tests; envelope in deviced
+    affects: [SE, TE, PA]
+  - id: S-55
+    name: Our slicer's quality lags OrcaSlicer for some models (overhangs, thin walls)
+    category: software
+    attractor: Failed prints; the owner reaches for Bambu Studio again
+    residue: Feature capabilities shown honestly; oracle comparison per feature; escape hatch through the OctoPrint-compatible upload
+    affects: [SE, Web]
+  - id: S-56
+    name: A hostile mesh panics the in-process slicer
+    category: security
+    attractor: The whole app crashes
+    residue: Limits before parsing; each slice is an isolated WorkQueue job with panic containment; fuzzing
+    affects: [SE, WQ, ME]
+  - id: S-57
+    name: Bambu blocks the cloud transport used by the open re-implementations
+    category: vendor
+    attractor: Bambu printers on cloud transport stop working
+    residue: Transport per printer behind one adapter; LAN with Developer Mode as the fallback (ADR-013)
+    affects: [PA, FM]
+  - id: S-58
+    name: Clock skew between the VM and the node
+    category: environment
+    attractor: Wrong ordering of events; ETAs jump
+    residue: Ordering by sequence numbers; node time used only as offsets; Clock utility
+    affects: [Clk, PA]
 
 test:
   - {id: T-01, name: Prusa Core One with PrusaLink is added, v0: false, v1: true, v5: true}

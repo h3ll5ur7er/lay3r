@@ -65,7 +65,7 @@ The full list is in the YAML. These residues changed the *structure*, not just a
 | PA – Web, FM – Web | The UI must know what a printer can do (pause? tune speed? camera?) | The UI renders **only from `Capabilities`**, never from the printer model. No `if bambu` in the client. Linted |
 | FM – PM | Readiness and job state meet through events | Event payloads are versioned contracts in `contracts`, with consumer-driven contract tests |
 | JA – PA | Reservation (business) and single writer (wire) are two locks | JobAccess is the authority. `deliver/start` carry the `JobId`, and deviced rejects a job that does not hold the printer's reservation token |
-| ME – SE | MeshEngine and the slicer both parse 3MF and can disagree | MeshEngine is *advisory*. Slicer errors map to the same error taxonomy. A corpus of nasty files runs through both in CI |
+| ME – SE | MeshEngine and the slicer both parse 3MF and can disagree | Since ADR-010, **one shared mesh-import module** (fuzzed) used by both. Slicer errors map to the same error taxonomy |
 | SE – WQ | Limits are split between the queue (concurrency) and the process (memory, time) | SlicingEngine owns the process limits. WorkQueue owns only concurrency and retries |
 | ARA – FA | Backups contain the secrets | The Vault owns the export policy. The vault key is excluded unless the owner opts in |
 | FM – NA | Attention events become notifications | Only through SystemManager subscribing on the bus. FleetManager never knows about channels |
@@ -78,6 +78,17 @@ Residuality theory looks for a system that sits between too rigid (everything co
 - **Mean blast radius 2.2 components per stressor**, and 11 of 48 stressors are confined to a single component. Stress mostly stays local.
 - **Density 0.08** of the stressor × component matrix. Sparse, but not empty.
 - No stressor reaches more than 4 components. The widest are S-09 (disk full) and S-46 (AMS mapping). Both are cross-cutting by nature.
+
+## Round 2: the owner's decisions (iteration 6)
+
+The owner chose our own Rust slicer (ADR-010), a device node on a Pi next to the printers with the app in a Proxmox VM (ADR-011), and Bambu communication re-implemented from open projects (ADR-013). These are new structure, so they got new stressors **S-49 to S-58** (VM reboot, network partition, a dead node SD card, a weak Pi, rogue node or app, dangerous G-code from our own slicer, quality lag behind Orca, a panicking slicer, a blocked Bambu cloud, clock skew).
+
+What the matrix says afterwards:
+
+- **PrinterAccess rises to 48 %** of all stressors. The node topology adds network and partition stress on top of the protocol stress. The residue is an internal split of deviced into three layers that change for different reasons: the **node link** (mutual TLS, artifact cache, journal, replay), **printer sessions** (one supervised task per printer) and **protocol adapters** (Marlin serial, Bambu LAN or cloud). They live in separate modules with their own tests, so a node-link change cannot touch the serial state machine.
+- **New hidden coupling SE – Web** (S-55, S-13): the UI must know which slicer features exist. The residue is the same as for PA – Web: the UI renders **only from the engine's declared feature capabilities**.
+- **ME – SE grows to 3**: the mesh parser and the slicer now live in the same process. The residue: one shared, fuzzed mesh-import module that both use, instead of two parsers.
+- **The residual index is unchanged** (Ri v0 → current = +0.76). The test set was re-judged against v6 with the same result. The two accepted failures stay accepted.
 
 ## Next stress round
 
